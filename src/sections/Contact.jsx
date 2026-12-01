@@ -74,7 +74,6 @@ export default function Contact() {
 
       <footer className="ft wrap">
         <p>© 2026 {person.fullName}. Designed and built by hand.</p>
-        <p className="ft__stack">React · GSAP · Lenis · Three.js · Motion · anime.js</p>
         <button className="ft__top u-link" onClick={() => scrollToTarget(0)}>Back to top ↑</button>
       </footer>
     </section>

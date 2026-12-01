@@ -27,7 +27,6 @@
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);
   margin-top: var(--space-10); padding-block: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.9rem;
 }
-.ft__stack { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em; }
 .ft__top { min-height: 44px; }
 
 @media (max-width: 1023px) { .ct__grid { grid-template-columns: 1fr; } }
