@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion, BEZIER } from '../lib/motion'
-import { useMedia, useNear } from '../lib/hooks'
-import { scrollToTarget } from '../lib/smooth'
+import { prefersReducedMotion, BEZIER } from '../lib/motion'
+import { useNear } from '../lib/hooks'
 import { getImage } from '../lib/images'
 import { caseStudies } from '../data/content'
 import { LinkRow } from '../components/LinkPill'
 import { RevealText } from '../components/Reveal'
 import Counter from '../components/Counter'
 import Img from '../components/Img'
+import Icon from '../components/Icon'
+import './projects.css'
 import './cases.css'
 
 const N = caseStudies.length
@@ -57,109 +58,69 @@ const fade = { hide: { opacity: 0, y: 16, filter: 'blur(6px)' }, show: { opacity
 const rise = { hide: { yPercent: 110, rotate: 4 }, show: { yPercent: 0, rotate: 0, transition: { duration: 0.9, ease: BEZIER.out } } }
 
 export default function CaseStudies() {
-  const root = useRef(null)
   const canvas = useRef(null)
-  const gl = useRef(null)
-  const st = useRef(null)
+  const dice = useRef(null)
   const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
-  const desktop = useMedia('(min-width: 1024px)') && !prefersReducedMotion()
   const [nearRef, near] = useNear('100%')
 
   useEffect(() => {
-    if (!near || !desktop) return
+    if (!near) return
     let alive = true
-    import('../gl/tunnel').then(({ createTunnel }) => {
+    import('../gl/dice').then(({ createDice }) => {
       if (!alive || !canvas.current) return
       try {
-        gl.current = createTunnel(canvas.current, caseStudies.map((c) => {
+        dice.current = createDice(canvas.current, caseStudies.map((c) => {
           const im = getImage(c.image)
           return { src: im.src, ratio: im.ratio }
-        }))
-        if (st.current) gl.current.setProgress(st.current.progress * (N - 1))
+        }), { onActive: setActive, reduced: prefersReducedMotion() })
       } catch { setFailed(true) }
     })
-    return () => { alive = false; gl.current?.dispose(); gl.current = null }
-  }, [near, desktop])
+    return () => { alive = false; dice.current?.dispose(); dice.current = null }
+  }, [near])
 
-  useGSAP(() => {
-    if (!desktop) return
-    st.current = ScrollTrigger.create({
-      trigger: root.current.querySelector('.cs__pin'),
-      start: 'top top',
-      end: () => `+=${window.innerHeight * 0.85 * (N - 1)}`,
-      pin: true,
-      snap: { snapTo: 1 / (N - 1), duration: { min: 0.25, max: 0.7 }, delay: 0.06, ease: 'power2.inOut' },
-      onUpdate: (self) => {
-        const v = self.progress * (N - 1)
-        gl.current?.setProgress(v)
-        setActive(Math.round(v))
-        root.current.style.setProperty('--cs-p', self.progress)
-      },
-    })
-    return () => { st.current = null }
-  }, { scope: root, dependencies: [desktop], revertOnUpdate: true })
-
-  // Mobile/tablet: each case tilts up out of the page as it arrives.
-  useGSAP(() => {
-    if (desktop || prefersReducedMotion()) return
-    gsap.utils.toArray('.csm__card', root.current).forEach((el) => {
-      gsap.from(el, { rotateX: 24, y: 80, opacity: 0, transformPerspective: 900, duration: 1.2, ease: 'expo.out',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true } })
-    })
-  }, { scope: root, dependencies: [desktop], revertOnUpdate: true })
-
-  const go = (i) => {
-    const s = st.current
-    if (s) scrollToTarget(s.start + (s.end - s.start) * (i / (N - 1)) + 1, { duration: 1.2 })
-  }
+  const go = (i) => (dice.current ? dice.current.goTo(i) : setActive(i))
+  const step = (d) => (dice.current ? (d > 0 ? dice.current.next() : dice.current.prev()) : setActive((a) => (a + d + N) % N))
+  const c = caseStudies[active]
 
   return (
-    <section ref={root} id="case-studies" className="cs" aria-labelledby="cs-title">
-      {desktop && !failed ? (
-        <div className="cs__pin" ref={nearRef}>
-          <canvas ref={canvas} className="cs__canvas" aria-hidden="true" data-cursor="Scroll" />
-          <div className="cs__overlay wrap">
-            <div className="cs__head">
-              <p className="kicker t-label"><span className="accent">02</span> Case studies <span className="kicker__rule" /> Behance</p>
-              <h2 id="cs-title" className="cs__h2">Four problems, <span className="t-serif accent">looked at closely.</span></h2>
-            </div>
-            <div className="cs__body" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                <Panel key={caseStudies[active].id} c={caseStudies[active]} i={active} />
-              </AnimatePresence>
-            </div>
-            <ol className="cs__index" aria-label="Case studies">
-              {caseStudies.map((c, i) => (
-                <li key={c.id}>
-                  <button onClick={() => go(i)} className={i === active ? 'is-active' : ''} aria-current={i === active ? 'true' : undefined}>
-                    <span className="t-label">{pad(i + 1)}</span><span className="cs__index-name">{c.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <div className="cs__progress" aria-hidden="true"><i /></div>
-          </div>
-        </div>
-      ) : (
-        <div className="wrap csm">
+    <section id="case-studies" className="section cs" aria-labelledby="cs-title">
+      <div className="wrap cs__grid">
+        <div className="cs__head">
           <p className="kicker t-label"><span className="accent">02</span> Case studies <span className="kicker__rule" /> Behance</p>
           <RevealText as="h2" id="cs-title" className="t-h2">Four problems, <span className="t-serif accent">looked at closely.</span></RevealText>
-          <div className="csm__list">
-            {caseStudies.map((c, i) => (
-              <article className="csm__card" key={c.id}>
-                <Img slug={c.image} alt={c.alt} sizes="92vw" fit="contain" className="csm__img" />
-                <p className="t-label">{pad(i + 1)} · {c.category}</p>
-                <h3 className="t-h3">{c.title}</h3>
-                <p className="cs__sub t-serif">{c.subtitle}</p>
-                <p className="t-body">{c.highlight}</p>
-                <Facts c={c} />
-                <LinkRow links={c.links} />
-              </article>
-            ))}
+        </div>
+
+        <div className="cs__body" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <Panel key={c.id} c={c} i={active} />
+          </AnimatePresence>
+        </div>
+
+        <div className="cs__stage" ref={nearRef}>
+          {!failed ? (
+            <canvas ref={canvas} className="cs__canvas" data-cursor="Roll" aria-hidden="true" />
+          ) : (
+            <Img slug={c.image} alt={c.alt} sizes="50vw" fit="contain" className="csm__img" />
+          )}
+          <div className="cs__controls">
+            <button className="pj-s__arrow" onClick={() => step(-1)} aria-label="Previous case study"><Icon name="left" size={18} /></button>
+            <span className="t-label cs__count"><b className="accent">{pad(active + 1)}</b> / {pad(N)}</span>
+            <button className="pj-s__arrow" onClick={() => step(1)} aria-label="Next case study"><Icon name="right" size={18} /></button>
+            <span className="t-label cs__hint"><Icon name="drag" size={16} /> Drag or swipe to roll</span>
           </div>
         </div>
-      )}
+
+        <ol className="cs__index" aria-label="Case studies">
+          {caseStudies.map((x, i) => (
+            <li key={x.id}>
+              <button onClick={() => go(i)} className={i === active ? 'is-active' : ''} aria-current={i === active ? 'true' : undefined}>
+                <span className="t-label">{pad(i + 1)}</span><span className="cs__index-name">{x.title}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }

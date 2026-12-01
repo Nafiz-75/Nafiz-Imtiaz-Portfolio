@@ -1,21 +1,27 @@
-.cs { position: relative; }
-.cs__pin { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
-.cs__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cs__canvas { background: radial-gradient(ellipse at 68% 50%, var(--accent-soft), transparent 60%); }
-
-.cs__overlay {
-  position: relative; height: 100%; pointer-events: none;
-  display: grid; grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
-  grid-template-rows: auto 1fr auto;
-  padding-top: calc(var(--header-h) + 1.5rem); padding-bottom: 2rem;
+.cs { position: relative; overflow: clip; }
+.cs__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  grid-template-areas: 'head head' 'body stage' 'index index';
+  column-gap: clamp(2rem, 5vw, 5rem); row-gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: center;
 }
-.cs__overlay a, .cs__overlay button { pointer-events: auto; }
-.cs__head { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; }
-.cs__h2 { font-size: var(--step-3); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.cs__body { grid-column: 1; align-self: center; }
-.cs__panel { display: grid; gap: var(--space-4); max-width: 30rem; }
+.cs__head { grid-area: head; display: grid; gap: var(--space-5); }
+.cs__body { grid-area: body; min-height: 470px; display: flex; align-items: center; }
+.cs__stage { grid-area: stage; position: relative; }
+.cs__stage::before {
+  content: ''; position: absolute; inset: 12% 10% 22%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(242 237 230 / 0.05), transparent 70%); filter: blur(20px);
+}
+.cs__canvas { display: block; width: 100%; aspect-ratio: 16 / 11; touch-action: pan-y; cursor: grab; }
+.cs__canvas:active { cursor: grabbing; }
+.cs__controls { display: flex; align-items: center; justify-content: center; gap: var(--space-3); flex-wrap: wrap; }
+.cs__count { min-width: 4.5rem; text-align: center; }
+.cs__hint { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: var(--space-4); color: var(--ink-3); }
+
+.cs__panel { display: grid; gap: var(--space-4); max-width: 31rem; }
 .cs__cat { color: var(--accent); }
-.cs__title { font-size: clamp(2.2rem, 1rem + 2.6vw, 3.9rem); font-weight: 600; letter-spacing: -0.05em; line-height: 0.98; }
+.cs__title { font-size: clamp(2.1rem, 1rem + 2.4vw, 3.6rem); font-weight: 600; letter-spacing: -0.05em; line-height: 0.98; }
 .cs__mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; }
 .cs__mask > span { display: inline-block; }
 .cs__sub { font-size: var(--step-2); color: var(--ink-2); line-height: 1.1; }
@@ -29,17 +35,16 @@
 .cs__points li { position: relative; padding-left: 1.2rem; color: var(--ink-2); font-size: 0.95rem; }
 .cs__points li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
-.cs__index { grid-column: 1 / -1; display: flex; gap: clamp(1rem, 3vw, 3rem); align-self: end; }
+.cs__index { grid-area: index; display: flex; flex-wrap: wrap; gap: 0.5rem clamp(1rem, 3vw, 3rem); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .cs__index button { display: flex; align-items: baseline; gap: 0.6rem; min-height: 44px; color: var(--ink-3); transition: color 0.3s; }
 .cs__index button:hover, .cs__index button.is-active { color: var(--ink); }
 .cs__index button.is-active .t-label { color: var(--accent); }
 .cs__index-name { font-size: 0.95rem; }
-.cs__progress { grid-column: 1 / -1; height: 1px; background: var(--line); margin-top: 0.6rem; }
-.cs__progress i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(calc(0.04 + var(--cs-p, 0) * 0.96)); }
+.csm__img { border-radius: var(--radius-m); }
 
-/* Small screens: stacked, each case tilts up into place */
-.csm { padding-block: clamp(4rem, 3rem + 4vw, 7rem); display: grid; gap: var(--space-5); }
-.csm__list { display: grid; gap: clamp(3rem, 8vw, 5rem); margin-top: var(--space-6); }
-.csm__card { display: grid; gap: var(--space-3); }
-.csm__img { border-radius: var(--radius-m); box-shadow: var(--shadow-2); margin-bottom: var(--space-3); background: var(--bg-sunk); }
+@media (max-width: 1023px) {
+  .cs__grid { grid-template-columns: 1fr; grid-template-areas: 'head' 'stage' 'body' 'index'; }
+  .cs__body { min-height: 0; }
+  .cs__hint { width: 100%; justify-content: center; margin: 0; }
+}
 @media (max-width: 600px) { .cs__metrics { grid-template-columns: 1fr 1fr; } }

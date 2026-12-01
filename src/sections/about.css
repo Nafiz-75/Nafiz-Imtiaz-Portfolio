@@ -1,13 +1,30 @@
 .ab { padding-bottom: 0; }
+.ab__top {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: end; column-gap: clamp(2rem, 5vw, 5rem); margin-top: var(--space-6);
+}
 .ab__statement {
-  margin-top: var(--space-6);
-  font-size: clamp(1.7rem, 1rem + 2.6vw, 3.6rem); font-weight: 550; letter-spacing: -0.045em; line-height: 1.08;
+  align-self: center; padding-bottom: clamp(1rem, 4vw, 4rem);
+  font-size: clamp(1.6rem, 0.9rem + 2.1vw, 3.1rem); font-weight: 550; letter-spacing: -0.045em; line-height: 1.08;
   max-width: 26ch; text-wrap: pretty;
 }
+.ab__portrait { position: relative; margin: 0; justify-self: end; width: min(100%, 470px); }
+.ab__portrait img {
+  position: relative; z-index: 1; width: 100%; height: auto; display: block;
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  filter: drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+}
+.ab__halo {
+  position: absolute; inset: 12% -8% 18% 4%; border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, rgb(240 89 43 / 0.28), rgb(240 89 43 / 0.06) 45%, transparent 70%);
+  filter: blur(10px);
+}
+.ab__cap { position: absolute; left: 0; bottom: 6%; z-index: 2; color: var(--ink-2); writing-mode: vertical-rl; transform: rotate(180deg) translateX(1.6rem); }
 .ab__w { transition: color 0.3s; }
 .ab__stats {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5);
-  margin-top: clamp(3rem, 6vw, 5rem); padding-block: var(--space-6); border-block: 1px solid var(--line);
+  margin-top: 0; padding-block: var(--space-6); border-block: 1px solid var(--line); position: relative; z-index: 2;
 }
 .ab__stats div { display: flex; flex-direction: column; gap: 0.4rem; }
 .ab__stats dd { font-size: var(--step-5); font-weight: 600; letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -38,6 +55,9 @@
 .ab__tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .ab__marquee .vm__item { font-size: var(--step-3); }
 @media (max-width: 900px) {
+  .ab__top { grid-template-columns: 1fr; }
+  .ab__portrait { justify-self: center; width: min(78%, 380px); margin-top: var(--space-6); }
+  .ab__cap { display: none; }
   .ab__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ab__grid { grid-template-columns: 1fr; }
 }

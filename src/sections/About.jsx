@@ -20,6 +20,14 @@ export default function About() {
       opacity: 1, stagger: 0.05, ease: 'none',
       scrollTrigger: { trigger: root.current.querySelector('.ab__statement'), start: 'top 80%', end: 'bottom 45%', scrub: true },
     })
+    // The portrait rises out of the stats line as the section arrives, then drifts slower than the page.
+    const fig = root.current.querySelector('.ab__portrait')
+    gsap.fromTo(fig.querySelector('img'), { clipPath: 'inset(100% 0 0 0)', yPercent: 12, scale: 1.06 }, {
+      clipPath: 'inset(0% 0 0 0)', yPercent: 0, scale: 1, duration: 1.6, ease: 'expo.out',
+      scrollTrigger: { trigger: fig, start: 'top 75%', once: true },
+    })
+    gsap.fromTo(fig.querySelector('.ab__halo'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: fig, start: 'top 75%', once: true } })
+    gsap.to(fig, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'center top', scrub: true } })
   }, { scope: root })
 
   return (
@@ -27,9 +35,19 @@ export default function About() {
       <div className="wrap">
         <p className="kicker t-label"><span className="accent">04</span> About <span className="kicker__rule" /> {person.location}</p>
         <h2 id="ab-title" className="sr-only">About {person.fullName}</h2>
-        <p className="ab__statement">
-          {person.intro.split(' ').map((w, i) => <span className="ab__w" key={i}>{w} </span>)}
-        </p>
+        <div className="ab__top">
+          <p className="ab__statement">
+            {person.intro.split(' ').map((w, i) => <span className="ab__w" key={i}>{w} </span>)}
+          </p>
+          <figure className="ab__portrait">
+            <span className="ab__halo" aria-hidden="true" />
+            <img src={`${import.meta.env.BASE_URL}img/about-cut-1085.webp`}
+              srcSet={`${import.meta.env.BASE_URL}img/about-cut-640.webp 640w, ${import.meta.env.BASE_URL}img/about-cut-1085.webp 1085w`}
+              sizes="(min-width: 900px) 34vw, 80vw" width="1085" height="1450" loading="lazy" decoding="async"
+              alt={`${person.fullName} in profile, wearing a rust-orange shirt and glasses`} />
+            <figcaption className="ab__cap t-label"><span className="accent">●</span> {person.fullName} · {person.role}</figcaption>
+          </figure>
+        </div>
 
         <RevealBlock as="dl" className="ab__stats">
           {stats.map((s) => (

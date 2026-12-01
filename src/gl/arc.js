@@ -47,7 +47,7 @@ const frag = /* glsl */ `
   }
 `
 
-export function createArc(canvas, items, { onActive, onSelect, onHover, reduced = false, getScrollVelocity } = {}) {
+export function createArc(canvas, items, { onActive, onSelect, onHover, reduced = false, autoplay = 3.4 } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   const dpr = Math.min(window.devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
@@ -170,13 +170,16 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
     e.preventDefault()
     target += e.deltaX * pxToWorld * 1.2; idle = 0
   }
-  const onLeave = () => { if (hovered !== -1) { hovered = -1; onHover?.(-1) } }
+  let inside = false, auto = 0
+  const onEnter = () => { inside = true }
+  const onLeave = () => { inside = false; if (hovered !== -1) { hovered = -1; onHover?.(-1) } }
 
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointercancel', onUp)
   canvas.addEventListener('pointerleave', onLeave)
+  canvas.addEventListener('pointerenter', onEnter)
   canvas.addEventListener('wheel', onWheel, { passive: false })
 
   // ---- Loop -------------------------------------------------------------------
@@ -186,9 +189,13 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
     const dt = Math.min((now - last) / 1000, 0.05); last = now
     if (!visible) return
     // page scroll nudges the strip, so it's alive even without touching it
-    const sv = getScrollVelocity?.() ?? 0
-    if (!dragging && !reduced && Math.abs(sv) > 0.2) { target += sv * 0.0016; idle = 0 }
     if (!dragging) { idle += dt; if (idle > 0.35 && idle - dt <= 0.35) snap() }
+    // Autoplay: advance one cover every few seconds; pauses while the pointer is on
+    // the strip, while dragging, and for a while after any interaction.
+    if (!reduced && autoplay && !dragging && !inside && !document.hidden) {
+      auto += dt
+      if (auto > autoplay && idle > autoplay) { auto = 0; const keep = idle; api.step(1); idle = keep }
+    } else auto = 0
     const prev = current
     current += (target - current) * (reduced ? 1 : 1 - Math.pow(dragging ? 0.0001 : 0.004, dt))
     vel += ((current - prev) / Math.max(dt, 0.001) - vel) * 0.2
@@ -231,7 +238,7 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
   readTheme(); resize()
   raf = requestAnimationFrame(loop)
 
-  return {
+  const api = {
     goTo(i) { target = nearestOf(i); idle = 1 },
     step(d) { const n = ((active + d) % items.length + items.length) % items.length; target = nearestOf(n); if (d > 0 && target < current) target += L; if (d < 0 && target > current) target -= L; idle = 1 },
     dispose() {
@@ -242,9 +249,11 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('pointerleave', onLeave)
+      canvas.removeEventListener('pointerenter', onEnter)
       canvas.removeEventListener('wheel', onWheel)
       cards.forEach(({ mesh, refl }) => { mesh.geometry.dispose(); mesh.material.uniforms.uMap.value?.dispose(); mesh.material.dispose(); refl.material.dispose() })
       renderer.dispose()
     },
   }
+  return api
 }
