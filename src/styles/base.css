@@ -135,6 +135,8 @@ h1, h2, h3, h4 { font-weight: inherit; font-size: inherit; line-height: inherit;
 .link-pill--case { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 .link-pill--case:hover { background: var(--ink); color: var(--bg); }
 .link-pill svg { width: 14px; height: 14px; flex: none; }
+.link-pill--social svg:first-child { width: 18px; height: 18px; }
+.link-pill--social:hover svg:first-child { color: var(--accent); }
 
 .u-link {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;

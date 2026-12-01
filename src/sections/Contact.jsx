@@ -5,7 +5,7 @@ import { useDhakaTime } from '../lib/hooks'
 import { scrollToTarget } from '../lib/smooth'
 import { person } from '../data/content'
 import Magnetic from '../components/Magnetic'
-import Icon from '../components/Icon'
+import Icon, { socialIcon } from '../components/Icon'
 import './contact.css'
 
 export default function Contact() {
@@ -61,7 +61,7 @@ export default function Contact() {
             <div><dt className="t-label">Elsewhere</dt>
               <dd className="ct__socials">
                 {person.socials.map((s) => (
-                  <a key={s.label} className="link-pill" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}<Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
+                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} />{s.label}<Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
                 ))}
               </dd>
             </div>

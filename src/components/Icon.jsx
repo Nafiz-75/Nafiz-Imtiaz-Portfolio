@@ -15,6 +15,9 @@ const P = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
   drag: <path d="M8 12h8M5 12l3-3M5 12l3 3M19 12l-3-3M19 12l-3 3" />,
+  linkedin: <><rect x="3" y="3" width="18" height="18" rx="3.5" /><path d="M8 10.5V17M8 7.4v.1M12 17v-6.5M12 13.6c0-1.8 1.1-3.1 2.6-3.1S17 11.4 17 13.2V17" /></>,
+  github: <><path d="M15 21v-3.5a3.1 3.1 0 0 0-.9-2.4c2.9-.3 5.9-1.4 5.9-6.4a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12.3 12.3 0 0 0-6.6 0C5.8 1.4 4.7 1.7 4.7 1.7a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.2 8.7c0 5 3 6.1 5.9 6.4a3.1 3.1 0 0 0-.9 2.4V21" /><path d="M9 18.5c-3.5 1-3.5-1.8-5-2.2" /></>,
+  behance: <><path d="M3 6.5h5.2a2.6 2.6 0 0 1 0 5.2H3zM3 11.7h6a2.9 2.9 0 0 1 0 5.8H3z" /><path d="M15 7.5h5M14 14h7.5a3.7 3.7 0 1 0-1 2.8" /></>,
 }
 
 export default function Icon({ name, size = 16, ...rest }) {
@@ -27,3 +30,5 @@ export default function Icon({ name, size = 16, ...rest }) {
 }
 
 export const linkIcon = (kind) => ({ live: 'live', figma: 'figma', case: 'case' }[kind] || 'arrow')
+
+export const socialIcon = (label) => ({ LinkedIn: 'linkedin', Behance: 'behance', GitHub: 'github' }[label])

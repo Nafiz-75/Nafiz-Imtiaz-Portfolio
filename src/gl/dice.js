@@ -1,17 +1,33 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, BoxGeometry, PlaneGeometry, ShaderMaterial, Mesh, Group,
-  TextureLoader, SRGBColorSpace, LinearMipmapLinearFilter, Color, Vector2,
+  InstancedMesh, InstancedBufferAttribute, Object3D, TextureLoader, SRGBColorSpace, LinearMipmapLinearFilter,
+  Color, Vector2, Vector3,
 } from 'three'
 import gsap from 'gsap'
 
 /**
- * Case studies on a 3D die. Four covers wrap the sides of a box whose faces share
- * the covers' own proportion, so each is shown whole and in its true colours
- * (fit inside the face, never cropped, no tint). Drag/swipe, arrows or keys roll
- * the die: it hops, turns a quarter, leans into the roll and lands with a bounce.
+ * Case studies on a 3D die.
+ *  · Normal mode is a carousel: the die turns smoothly from cover to cover on its
+ *    own (pausing on hover), and drag/swipe turns it by hand.
+ *  · The arrows trigger the shatter: the die breaks into a wall of mini dice;
+ *    each one spins a quarter turn in a wave, revealing its slice of the next
+ *    case study on its other side, and the wall reassembles into the die.
+ * Every cover is contain-fitted inside its face, in true colour (no tint).
  */
 
 const W = 1.6, H = 0.9, D = 1.6
+const COLS = 12, ROWS = 7
+const REST_YAW = -0.17
+const STEP = Math.PI / 2
+
+const fitGlsl = /* glsl */ `
+  vec2 fitUv(vec2 uv, float ratio, float faceRatio){
+    if (ratio < faceRatio) uv.x = (uv.x - 0.5) * faceRatio / ratio + 0.5;
+    else uv.y = (uv.y - 0.5) * ratio / faceRatio + 0.5;
+    return uv;
+  }
+  bool inUnit(vec2 uv){ return uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0; }
+`
 
 const vert = /* glsl */ `
   varying vec2 vUv;
@@ -28,21 +44,14 @@ const faceFrag = /* glsl */ `
   uniform vec3 uBg;
   varying vec2 vUv;
   varying vec3 vN;
+  ${fitGlsl}
   void main(){
-    // contain-fit the cover inside the face
-    vec2 uv = vUv;
-    if (uRatio < uFaceRatio) uv.x = (uv.x - 0.5) * uFaceRatio / uRatio + 0.5;
-    else uv.y = (uv.y - 0.5) * uRatio / uFaceRatio + 0.5;
-    bool inside = uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0;
+    vec2 uv = fitUv(vUv, uRatio, uFaceRatio);
     vec3 tex = texture2D(uMap, clamp(uv, 0.0, 1.0)).rgb;
-    vec3 col = inside ? mix(uBg, tex, uReady) : uBg;
-    // faces turning away fall into shadow; the face toward you is untouched
-    float nz = clamp(vN.z, 0.0, 1.0);
-    col *= mix(0.22, 1.0, smoothstep(0.15, 0.96, nz));
-    // a crisp bevel line so the die reads as an object
-    vec2 e = min(vUv, 1.0 - vUv) * vec2(${W.toFixed(1)}, ${H.toFixed(1)});
-    float edge = 1.0 - smoothstep(0.0, 0.006, min(e.x, e.y));
-    col = mix(col, vec3(0.0), edge * 0.65);
+    vec3 col = inUnit(uv) ? mix(uBg, tex, uReady) : uBg;
+    col *= mix(0.22, 1.0, smoothstep(0.15, 0.96, clamp(vN.z, 0.0, 1.0)));
+    vec2 e = min(vUv, 1.0 - vUv) * vec2(1.6, 0.9);
+    col = mix(col, vec3(0.0), (1.0 - smoothstep(0.0, 0.006, min(e.x, e.y))) * 0.65);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -60,6 +69,52 @@ const capFrag = /* glsl */ `
     #include <colorspace_fragment>
   }
 `
+
+// Mini dice: one instanced draw. Front face shows the slice of cover A; the face
+// that rotates to the front (top for "next", bottom for "prev") shows cover B.
+const miniVert = /* glsl */ `
+  attribute vec2 aCell;
+  varying vec3 vLocal;
+  varying vec3 vNormalL;
+  varying vec3 vN;
+  varying vec2 vCell;
+  void main(){
+    vLocal = position;
+    vNormalL = normal;
+    vCell = aCell;
+    vN = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+`
+const miniFrag = /* glsl */ `
+  uniform sampler2D uA, uB;
+  uniform float uRatioA, uRatioB, uDir;
+  uniform vec2 uCellSize;
+  uniform vec3 uCube;
+  uniform vec3 uBg;
+  varying vec3 vLocal;
+  varying vec3 vNormalL;
+  varying vec3 vN;
+  varying vec2 vCell;
+  ${fitGlsl}
+  vec3 sampleCover(sampler2D map, float ratio, vec2 local){
+    vec2 uv = fitUv(vCell + local * uCellSize, ratio, ${(W / H).toFixed(4)});
+    return inUnit(uv) ? texture2D(map, uv).rgb : uBg;
+  }
+  void main(){
+    vec3 col = uBg * 0.8;
+    vec3 n = vNormalL;
+    if (n.z > 0.5) {
+      col = sampleCover(uA, uRatioA, vec2(vLocal.x / uCube.x, vLocal.y / uCube.y));
+    } else if ((uDir > 0.0 && n.y > 0.5) || (uDir < 0.0 && n.y < -0.5)) {
+      // +90deg about X brings the top face forward with screen-y = -z (bottom face: +z)
+      col = sampleCover(uB, uRatioB, vec2(vLocal.x / uCube.x, -uDir * vLocal.z / uCube.z));
+    }
+    col *= mix(0.25, 1.0, smoothstep(0.1, 0.95, clamp(vN.z, 0.0, 1.0)));
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`
 const shadowFrag = /* glsl */ `
   uniform float uK;
   varying vec2 vUv;
@@ -69,13 +124,13 @@ const shadowFrag = /* glsl */ `
   }
 `
 
-export function createDice(canvas, items, { onActive, reduced = false } = {}) {
+export function createDice(canvas, items, { onActive, reduced = false, autoplay = 5 } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   const scene = new Scene()
   const camera = new PerspectiveCamera(28, 1, 0.1, 50)
-  const pivot = new Group()       // hop + lean
-  const die = new Group()         // the quarter turns
+  const pivot = new Group()
+  const die = new Group()
   pivot.add(die)
   scene.add(pivot)
 
@@ -83,8 +138,9 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
   const loader = new TextureLoader()
   const aniso = renderer.capabilities.getMaxAnisotropy()
   const N = items.length
+  const textures = new Array(N).fill(null)
 
-  // BoxGeometry groups: +x, -x, +y, -y, +z, -z. Rolling left brings +z → +x → -z → -x.
+  // BoxGeometry groups: +x, -x, +y, -y, +z, -z. Turning left brings +z → +x → -z → -x.
   const sideOrder = { 4: 0, 0: 1, 5: 2, 1: 3 }
   const mats = []
   for (let g = 0; g < 6; g++) {
@@ -100,6 +156,7 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
     })
     loader.load(items[i].src, (t) => {
       t.colorSpace = SRGBColorSpace; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter
+      textures[i] = t
       m.uniforms.uMap.value = t
       gsap.to(m.uniforms.uReady, { value: 1, duration: 0.6 })
     })
@@ -107,6 +164,32 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
   }
   const box = new Mesh(new BoxGeometry(W, H, D), mats)
   die.add(box)
+
+  // ---- mini dice wall (sits exactly on the die's front face) ----------------------
+  const cw = W / COLS, ch = H / ROWS
+  const miniMat = new ShaderMaterial({
+    vertexShader: miniVert, fragmentShader: miniFrag,
+    uniforms: {
+      uA: { value: null }, uB: { value: null }, uRatioA: { value: 1 }, uRatioB: { value: 1 }, uDir: { value: 1 },
+      uCellSize: { value: new Vector2(1 / COLS, 1 / ROWS) }, uCube: { value: new Vector3(cw, ch, ch) }, uBg: { value: bg },
+    },
+  })
+  const miniGeo = new BoxGeometry(cw, ch, ch)
+  const COUNT = COLS * ROWS
+  const cells = new Float32Array(COUNT * 2)
+  const cellPos = []
+  for (let r = 0, k = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++, k++) {
+    cells[k * 2] = (c + 0.5) / COLS
+    cells[k * 2 + 1] = (r + 0.5) / ROWS
+    cellPos.push({ x: -W / 2 + cw * (c + 0.5), y: -H / 2 + ch * (r + 0.5), c, r, rnd: Math.random() })
+  }
+  miniGeo.setAttribute('aCell', new InstancedBufferAttribute(cells, 2))
+  const minis = new InstancedMesh(miniGeo, miniMat, COUNT)
+  minis.visible = false
+  minis.frustumCulled = false
+  const wall = new Group()
+  wall.add(minis)
+  pivot.add(wall)
 
   const shadow = new Mesh(new PlaneGeometry(W * 1.9, D * 0.9), new ShaderMaterial({
     vertexShader: vert, fragmentShader: shadowFrag, transparent: true, depthWrite: false, uniforms: { uK: { value: 1 } },
@@ -121,7 +204,6 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     const t = 2 * Math.tan((camera.fov * Math.PI) / 360)
-    // front face fills ~60% of the width or ~50% of the height (room to hop), whichever binds first
     const fw = w < 600 ? 0.72 : 0.6
     const d = Math.max(H / 0.5 / t, W / fw / t / camera.aspect)
     camera.position.set(0, d * 0.2, D / 2 + d)
@@ -129,31 +211,84 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
     camera.updateProjectionMatrix()
   }
 
-  // ---- state & rolling ----------------------------------------------------------
-  const st = { rot: 0, hop: 0, lean: 0, pitch: 0 }
-  let index = 0, tl = null, dragging = false, dragX = 0, dragStart = 0, lastX = 0, lastT = 0, flick = 0
+  // ---- state ----------------------------------------------------------------------
+  const st = { rot: 0, shatter: 0 }
+  let index = 0, tl = null, busy = false, shatterDir = 1
+  let dragging = false, dragX = 0, dragStart = 0, lastX = 0, lastT = 0, flick = 0
+  let inside = false, sinceInput = 0, autoT = 0
   const tilt = new Vector2(), tiltT = new Vector2()
   const mod = (a) => ((a % N) + N) % N
-  const STEP = Math.PI / 2
 
-  const roll = (to) => {
-    const dir = Math.sign(to - index) || Math.sign(-st.rot / STEP - index) || 1
+  // Carousel turn (normal mode, drag, index clicks).
+  const turn = (to) => {
+    if (busy) return
     index = to
     onActive?.(mod(index))
     tl?.kill()
     const target = -index * STEP
-    if (reduced) { st.rot = target; st.hop = st.lean = st.pitch = 0; return }
-    tl = gsap.timeline()
-      .to(st, { rot: target, duration: 1.05, ease: 'back.out(1.5)' }, 0)
-      .to(st, { hop: 0.34, duration: 0.32, ease: 'power2.out' }, 0)
-      .to(st, { hop: 0, duration: 0.7, ease: 'bounce.out' }, 0.32)
-      .to(st, { lean: -0.32 * dir, pitch: -0.12, duration: 0.3, ease: 'power2.out' }, 0)
-      .to(st, { lean: 0, pitch: 0, duration: 0.9, ease: 'elastic.out(1, 0.45)' }, 0.3)
+    if (reduced) { st.rot = target; return }
+    tl = gsap.to(st, { rot: target, duration: 1.15, ease: 'power3.inOut' })
   }
 
+  const o = new Object3D()
+  const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+  const SHATTER_T = 1.9
+  const layoutMinis = (t) => {
+    // a diagonal wave travelling in the arrow's direction
+    const dur = 0.95
+    for (let k = 0; k < COUNT; k++) {
+      const p0 = cellPos[k]
+      const col = shatterDir > 0 ? p0.c : COLS - 1 - p0.c
+      const delay = (col / COLS) * 0.6 + (p0.r / ROWS) * 0.18 + p0.rnd * 0.12
+      const p = Math.min(Math.max((t * SHATTER_T - delay) / dur, 0), 1)
+      const e = easeIO(p)
+      const lift = Math.sin(Math.PI * p)
+      o.position.set(p0.x + (p0.x / W) * lift * 0.22, p0.y + (p0.y / H) * lift * 0.18, lift * (0.32 + p0.rnd * 0.25))
+      o.rotation.set(e * STEP * shatterDir, lift * (p0.rnd - 0.5) * 0.5, lift * (p0.rnd - 0.5) * 0.3)
+      const sc = 1 - lift * 0.22
+      o.scale.set(sc, sc, sc)
+      o.updateMatrix()
+      minis.setMatrixAt(k, o.matrix)
+    }
+    minis.instanceMatrix.needsUpdate = true
+  }
+
+  // Arrow press: shatter into mini dice that spin to the next cover, then reassemble.
+  const shatter = (dir) => {
+    if (busy) return
+    const from = mod(index), to = mod(index + dir)
+    if (reduced || !textures[from] || !textures[to]) { turn(index + dir); return }
+    busy = true
+    tl?.kill()
+    st.rot = -index * STEP
+    shatterDir = dir
+    const u = miniMat.uniforms
+    u.uA.value = textures[from]; u.uB.value = textures[to]
+    u.uRatioA.value = items[from].ratio; u.uRatioB.value = items[to].ratio
+    u.uDir.value = dir
+    index += dir
+    onActive?.(mod(index))
+    layoutMinis(0)
+    box.visible = false
+    minis.visible = true
+    st.shatter = 0
+    tl = gsap.to(st, {
+      shatter: 1, duration: SHATTER_T, ease: 'none',
+      onUpdate: () => layoutMinis(st.shatter),
+      onComplete: () => {
+        st.rot = -index * STEP
+        box.visible = true
+        minis.visible = false
+        busy = false
+      },
+    })
+  }
+
+  // ---- input ----------------------------------------------------------------------
   const onDown = (e) => {
+    if (busy) return
     dragging = true; dragX = lastX = e.clientX; lastT = performance.now(); flick = 0
-    dragStart = st.rot; tl?.kill()
+    dragStart = st.rot; tl?.kill(); sinceInput = 0
     canvas.setPointerCapture?.(e.pointerId)
   }
   const onMove = (e) => {
@@ -161,45 +296,54 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
     tiltT.set((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5)
     if (!dragging) return
     const now = performance.now()
-    const dx = e.clientX - dragX
-    st.rot = dragStart + (dx / r.width) * Math.PI * 1.1
-    st.hop = Math.min(Math.abs(dx) / r.width, 0.5) * 0.35
-    st.lean = -Math.max(-0.3, Math.min(0.3, (e.clientX - lastX) * 0.01))
+    st.rot = dragStart + ((e.clientX - dragX) / r.width) * Math.PI * 1.1
     flick = (e.clientX - lastX) / Math.max(now - lastT, 8)
     lastX = e.clientX; lastT = now
   }
   const onUp = () => {
     if (!dragging) return
     dragging = false
-    const moved = (st.rot - dragStart) / STEP           // + = dragged right
+    sinceInput = 0
+    const moved = (st.rot - dragStart) / STEP
     let next = index
     if (moved < -0.22 || flick < -0.6) next = index + 1
     else if (moved > 0.22 || flick > 0.6) next = index - 1
-    roll(next)
+    turn(next)
   }
-  const onLeave = () => tiltT.set(0, 0)
+  const onEnter = () => { inside = true }
+  const onLeave = () => { inside = false; tiltT.set(0, 0) }
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointercancel', onUp)
+  canvas.addEventListener('pointerenter', onEnter)
   canvas.addEventListener('pointerleave', onLeave)
 
-  // ---- loop -------------------------------------------------------------------
+  // ---- loop -------------------------------------------------------------------------
   let visible = false, raf = 0, time = 0, last = performance.now()
   const loop = (now) => {
     raf = requestAnimationFrame(loop)
     const dt = Math.min((now - last) / 1000, 0.05); last = now
     if (!visible) return
     if (!reduced) time += dt
+    sinceInput += dt
+    if (!reduced && autoplay && !busy && !dragging && !inside && !document.hidden) {
+      autoT += dt
+      if (autoT > autoplay && sinceInput > autoplay) { autoT = 0; turn(index + 1) }
+    } else autoT = 0
+
     tilt.lerp(tiltT, 1 - Math.pow(0.02, dt))
     const float = reduced ? 0 : Math.sin(time * 1.2) * 0.025
-    die.rotation.y = st.rot - 0.17 + tilt.x * 0.14   // rest at a slight three-quarter view so it reads as a die
-    pivot.position.y = st.hop + float
-    pivot.rotation.z = st.lean
-    pivot.rotation.x = st.pitch + tilt.y * 0.08
-    const k = 1 - Math.min(st.hop + float, 0.4) * 1.4
+    const yaw = REST_YAW + tilt.x * 0.14
+    die.rotation.y = st.rot + yaw
+    // the wall stands on the die's front face, whatever the current yaw
+    wall.rotation.y = yaw
+    const fz = D / 2 - ch / 2
+    wall.position.set(Math.sin(yaw) * fz, 0, Math.cos(yaw) * fz)
+    pivot.position.y = float
+    pivot.rotation.x = tilt.y * 0.08
+    const k = 1 - Math.min(float, 0.4) * 1.4
     shadow.scale.set(k, k, 1)
-    shadow.material.uniforms.uK.value = k
     renderer.render(scene, camera)
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting }, { rootMargin: '10%' })
@@ -210,18 +354,20 @@ export function createDice(canvas, items, { onActive, reduced = false } = {}) {
   raf = requestAnimationFrame(loop)
 
   return {
-    next() { roll(index + 1) },
-    prev() { roll(index - 1) },
-    goTo(i) { const cur = mod(index); let d = i - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; if (d) roll(index + d) },
+    next() { sinceInput = 0; shatter(1) },
+    prev() { sinceInput = 0; shatter(-1) },
+    goTo(i) { sinceInput = 0; const cur = mod(index); let d = i - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; if (d) turn(index + d) },
     dispose() {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); tl?.kill()
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
+      canvas.removeEventListener('pointerenter', onEnter)
       canvas.removeEventListener('pointerleave', onLeave)
       mats.forEach((m) => { m.uniforms.uMap?.value?.dispose(); m.dispose() })
-      box.geometry.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); renderer.dispose()
+      box.geometry.dispose(); miniGeo.dispose(); miniMat.dispose()
+      shadow.geometry.dispose(); shadow.material.dispose(); renderer.dispose()
     },
   }
 }

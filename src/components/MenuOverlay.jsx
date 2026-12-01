@@ -5,7 +5,7 @@ import { scrollToTarget, lockScroll } from '../lib/smooth'
 import { sections, person } from '../data/content'
 import { BEZIER } from '../lib/motion'
 import Img from './Img'
-import Icon from './Icon'
+import Icon, { socialIcon } from './Icon'
 
 const PREVIEW = { top: 'portrait', work: 'obaknil-engine', 'case-studies': 'dominos-case', projects: 'walton' }
 const SUB = {
@@ -96,7 +96,7 @@ export default function MenuOverlay() {
                 <a className="u-link" href={person.phoneHref}>{person.phone}</a>
                 <ul className="menu__socials">
                   {person.socials.map((s) => (
-                    <li key={s.label}><a className="link-pill" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}<Icon name="arrow" /></a></li>
+                    <li key={s.label}><a className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} />{s.label}<Icon name="arrow" /></a></li>
                   ))}
                   <li><a className="link-pill link-pill--case" href={import.meta.env.BASE_URL + person.resume} download>Résumé<Icon name="file" /></a></li>
                 </ul>

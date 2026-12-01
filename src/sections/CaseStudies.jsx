@@ -107,7 +107,7 @@ export default function CaseStudies() {
             <button className="pj-s__arrow" onClick={() => step(-1)} aria-label="Previous case study"><Icon name="left" size={18} /></button>
             <span className="t-label cs__count"><b className="accent">{pad(active + 1)}</b> / {pad(N)}</span>
             <button className="pj-s__arrow" onClick={() => step(1)} aria-label="Next case study"><Icon name="right" size={18} /></button>
-            <span className="t-label cs__hint"><Icon name="drag" size={16} /> Drag or swipe to roll</span>
+            <span className="t-label cs__hint"><Icon name="drag" size={16} /> Drag to spin · arrows to shatter</span>
           </div>
         </div>
 
