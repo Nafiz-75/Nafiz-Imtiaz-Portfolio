@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Design tokens — primitive → semantic. Components only use semantic names.
+   ========================================================================== */
+:root {
+  /* Type families */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Fluid type scale (min @ 375px → max @ 1600px) */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.125rem);
+  --step-1: clamp(1.1875rem, 1.12rem + 0.3vw, 1.4rem);
+  --step-2: clamp(1.4rem, 1.27rem + 0.6vw, 1.95rem);
+  --step-3: clamp(1.75rem, 1.5rem + 1.1vw, 2.75rem);
+  --step-4: clamp(2.25rem, 1.8rem + 2vw, 4rem);
+  --step-5: clamp(2.75rem, 2rem + 3.4vw, 6rem);
+  --step-display: clamp(3.4rem, 1.6rem + 8.4vw, 11.5rem);
+
+  /* Spacing (4pt rhythm) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --section-y: clamp(6rem, 4rem + 8vw, 12rem);
+
+  /* Layout */
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
+  --max: 1680px;
+  --rail: 0px;
+  --header-h: 72px;
+
+  /* Shape */
+  --radius-s: 6px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-pill: 999px;
+
+  /* Motion tokens (mirrored in src/lib/motion.js) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+
+  /* Layers */
+  --z-content: 1;
+  --z-rail: 40;
+  --z-header: 50;
+  --z-sheet: 80;
+  --z-menu: 90;
+  --z-cursor: 95;
+  --z-loader: 100;
+}
+
+@media (min-width: 1024px) {
+  :root { --rail: 88px; }
+}
+
+/* ---------- Light: warm paper, ink, signal vermilion ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2efe8;
+  --bg-elev: #faf8f3;
+  --bg-sunk: #e8e4da;
+  --ink: #141311;
+  --ink-2: #47443e;
+  --ink-3: #6b675f;
+  --line: rgb(20 19 17 / 0.13);
+  --line-strong: rgb(20 19 17 / 0.28);
+  --accent: #c7361a;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(199 54 26 / 0.1);
+  --live: #1d7a46;
+  --shadow-1: 0 1px 2px rgb(30 24 12 / 0.06), 0 8px 24px -12px rgb(30 24 12 / 0.18);
+  --shadow-2: 0 2px 6px rgb(30 24 12 / 0.06), 0 40px 80px -30px rgb(30 24 12 / 0.35);
+  --frame: #dcd7cb;
+  --scrim: rgb(242 239 232 / 0.78);
+  --gl-ink: 20, 19, 17;
+  --gl-accent: 199, 54, 26;
+  --gl-alpha: 0.46;
+}
+
+/* ---------- Dark: not inverted — deep graphite, warm bone text, hotter signal ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0e0d;
+  --bg-elev: #161715;
+  --bg-sunk: #080908;
+  --ink: #ece8df;
+  --ink-2: #b4afa4;
+  --ink-3: #8d887e;
+  --line: rgb(236 232 223 / 0.12);
+  --line-strong: rgb(236 232 223 / 0.26);
+  --accent: #ff6b3d;
+  --accent-ink: #160803;
+  --accent-soft: rgb(255 107 61 / 0.12);
+  --live: #4fd48a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 40px 90px -30px rgb(0 0 0 / 0.85);
+  --frame: #232421;
+  --scrim: rgb(13 14 13 / 0.8);
+  --gl-ink: 236, 232, 223;
+  --gl-accent: 255, 107, 61;
+  --gl-alpha: 0.36;
+}

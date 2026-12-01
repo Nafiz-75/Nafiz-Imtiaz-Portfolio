@@ -1,0 +1,37 @@
+.ct { padding-bottom: 0; background: var(--bg-elev); border-top: 1px solid var(--line); }
+.ct__title { font-size: clamp(3rem, 1.2rem + 7.6vw, 10.5rem); margin: var(--space-7) 0 var(--space-9); }
+.ct__line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.ct__word { display: inline-block; will-change: transform; }
+.ct__line:nth-child(2) { padding-left: 1em; }
+.ct__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 7rem); align-items: start; }
+.ct__primary { display: grid; gap: var(--space-6); }
+.ct__mail-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ct__mail {
+  display: inline-flex; align-items: center; gap: 0.8rem; min-height: 64px; padding: 0 1.8rem;
+  border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-display); font-weight: 560; font-size: var(--step-2); letter-spacing: -0.02em;
+  transition: background var(--dur-fast), color var(--dur-fast); overflow-wrap: anywhere;
+}
+.ct__mail:hover { background: var(--ink); color: var(--bg); }
+.ct__copy { min-height: 64px; padding: 0 1.3rem; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 550; overflow: hidden; }
+.ct__copy span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ct__copy:hover { background: var(--ink); color: var(--bg); }
+.ct__list { display: grid; }
+.ct__list > div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); align-items: center; }
+.ct__list > div:first-child { border-top: 1px solid var(--line); }
+.ct__socials { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.ft {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);
+  margin-top: var(--space-10); padding-block: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.9rem;
+}
+.ft__stack { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em; }
+.ft__top { min-height: 44px; }
+
+@media (max-width: 1023px) { .ct__grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .ct__mail { font-size: var(--step-1); padding: 0 1.2rem; width: 100%; justify-content: center; }
+  .ct__copy { width: 100%; }
+  .ct__list > div { grid-template-columns: 1fr; gap: 0.4rem; }
+  .ct__line:nth-child(2) { padding-left: 0; }
+}

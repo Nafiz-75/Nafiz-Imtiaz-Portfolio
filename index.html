@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nafiz Imtiaz — UI/UX Designer</title>
+    <meta name="description" content="MD. Nafiz Imtiaz is a research-driven UI/UX designer in Dhaka, Bangladesh, designing booking, travel and e-commerce experiences, including Obaknil OTA's booking engine, dashboards and mobile app." />
+    <meta name="theme-color" content="#f2efe8" />
+    <meta property="og:title" content="Nafiz Imtiaz — UI/UX Designer" />
+    <meta property="og:description" content="I design the friction out. Booking, travel and e-commerce UX from Dhaka." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="img/dominos-case-1600.webp" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141311'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia' font-style='italic' font-size='36' fill='%23ff6b3d'%3ENI%3C/text%3E%3C/svg%3E" />
+    <script>
+      // Resolve the theme before first paint so there is never a flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('ni-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0d0e0d' : '#f2efe8');
+        } catch (e) { document.documentElement.dataset.theme = 'light'; }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding:2rem;font-family:system-ui">MD. Nafiz Imtiaz — UI/UX Designer, Dhaka. Email <a href="mailto:nafiz5627@gmail.com">nafiz5627@gmail.com</a> · <a href="https://www.behance.net/mdnafizimtiaz2">Behance</a></p>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
