@@ -7,15 +7,15 @@ import { BEZIER } from '../lib/motion'
 import Img from './Img'
 import Icon from './Icon'
 
-const PREVIEW = { production: 'obaknil-engine', 'case-studies': 'dominos-case', explorations: 'walton', profile: 'portrait' }
+const PREVIEW = { top: 'portrait', work: 'obaknil-engine', 'case-studies': 'dominos-case', projects: 'walton' }
 const SUB = {
-  top: 'Who I am, in one line', production: 'Obaknil OTA · 4 shipped products', 'case-studies': "Domino's, e-Passport, Homeward, GoZayaan",
-  explorations: '9 independent concepts', profile: 'Experience, skills, education', contact: 'Email, phone, socials',
+  top: 'I look closer.', work: 'Obaknil OTA · 4 products', 'case-studies': "Domino's, e-Passport, Homeward, GoZayaan",
+  projects: '9 independent concepts', about: 'Experience, skills, education', contact: 'Email, phone, socials',
 }
 
 export default function MenuOverlay() {
   const open = useStore((s) => s.menuOpen)
-  const [hover, setHover] = useState('production')
+  const [hover, setHover] = useState('work')
   const panel = useRef(null)
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function MenuOverlay() {
                     </motion.div>
                   ) : (
                     <motion.p key={hover} className="menu__preview-text t-h3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      {hover === 'contact' ? person.email : 'I design the friction out.'}
+                      {hover === 'contact' ? person.email : 'I look closer.'}
                     </motion.p>
                   )}
                 </AnimatePresence>

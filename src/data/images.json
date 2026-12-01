@@ -140,6 +140,28 @@
   ],
   "lqip": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAwBQCdASoUABgAPu1srVCppaQiqAqpMB2JQBe+DgAjDsdT8i317pEdsev5yHAWqtmhYAD+9DLdbDrMpR1VKxcE9nThlyQPmjv66b6aSQ99ILHLW4rjbQ6ty6QLRlLywCkZSLBp/OYq4X5R50/l/S/PhBArSEdT9Fb2iGLQUD9txtsPwLU/Ena+jLmqK5AA"
  },
+ "obaknil-super": {
+  "w": 5717,
+  "h": 3270,
+  "widths": [
+   640,
+   1024,
+   1600,
+   2400
+  ],
+  "lqip": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JYwDE2B6QNu2xxwAA/tGf1G5YOLdxSIzjEyeYWBwFtitAAAA="
+ },
+ "obaknil-hotelier": {
+  "w": 2997,
+  "h": 2694,
+  "widths": [
+   640,
+   1024,
+   1600,
+   2400
+  ],
+  "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABwBACdASoYABYAPtVWoU2oJKMiN+gBABqJYwC3uC1or73/oUDaLTr2RiRTIAD+6PF4mjjsCuWvAtBIPTA84OgC6XX+1vocSIv5wiX3u+rmR7WV+OJt1O1Ry1QjkdviXAqwoCGZuO5rfXJ0otXnZfJN5wAAAA=="
+ },
  "aurum": {
   "w": 1600,
   "h": 1000,

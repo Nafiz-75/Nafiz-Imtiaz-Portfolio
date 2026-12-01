@@ -2,18 +2,16 @@ import { useEffect } from 'react'
 import { ScrollTrigger } from './lib/motion'
 import { initSmoothScroll } from './lib/smooth'
 import { setStore } from './lib/store'
-import { sections, competencies } from './data/content'
+import { sections } from './data/content'
 import Preloader from './components/Preloader'
 import Header from './components/Header'
-import IndexRail from './components/IndexRail'
 import MenuOverlay from './components/MenuOverlay'
 import Cursor from './components/Cursor'
-import VelocityMarquee from './components/VelocityMarquee'
 import Hero from './sections/Hero'
-import Production from './sections/Production'
+import Work from './sections/Work'
 import CaseStudies from './sections/CaseStudies'
-import Explorations from './sections/Explorations'
-import Profile from './sections/Profile'
+import Projects from './sections/Projects'
+import About from './sections/About'
 import Contact from './sections/Contact'
 
 // Smooth scroll must exist before any ScrollTrigger is created.
@@ -39,19 +37,17 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#production">Skip to work</a>
+      <a className="skip-link" href="#work">Skip to work</a>
       <Preloader />
       <Header />
-      <IndexRail />
       <MenuOverlay />
       <Cursor />
       <main>
         <Hero />
-        <Production />
+        <Work />
         <CaseStudies />
-        <VelocityMarquee items={competencies} className="marquee-band" />
-        <Explorations />
-        <Profile />
+        <Projects />
+        <About />
         <Contact />
       </main>
     </>

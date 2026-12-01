@@ -1,141 +1,151 @@
-import { useEffect, useRef } from 'react'
-import { createDrawable, animate } from 'animejs'
-import { gsap, SplitText, useGSAP, prefersReducedMotion, EASE } from '../lib/motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { gsap, SplitText, useGSAP, prefersReducedMotion, BEZIER, EASE } from '../lib/motion'
 import { useStore } from '../lib/store'
 import { scrollToTarget } from '../lib/smooth'
-import { person, stats } from '../data/content'
+import { getImage } from '../lib/images'
+import { hero, person } from '../data/content'
 import Decrypt from '../components/Decrypt'
 import Magnetic from '../components/Magnetic'
-import CircularText from '../components/CircularText'
 import Icon from '../components/Icon'
+import Projector from '../components/Projector'
 import './hero.css'
+
+const CYCLE = 5200
 
 export default function Hero() {
   const root = useRef(null)
   const canvas = useRef(null)
-  const field = useRef(null)
+  const lensRef = useRef(null)
+  const stage = useRef(null)
   const introDone = useStore((s) => s.introDone)
+  const [idx, setIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [glFailed, setGlFailed] = useState(false)
+  const im = getImage('portrait')
 
-  // WebGL field is code-split: the hero text paints first, three.js streams in after.
+  // ---- WebGL projection room -------------------------------------------------
   useEffect(() => {
     let alive = true
-    let ff
-    import('../gl/flowField').then(({ createFlowField }) => {
-      if (!alive) return
+    import('../gl/stage').then(({ createStage }) => {
+      if (!alive || !canvas.current) return
       try {
-        ff = createFlowField(canvas.current, { reduced: prefersReducedMotion() })
-        field.current = ff
-        if (prefersReducedMotion()) ff.uniforms.uIntro.value = 1
-      } catch { canvas.current?.remove() } // no WebGL → typographic hero still complete
+        stage.current = createStage(canvas.current, {
+          src: im.url(im.w), ratio: im.ratio, reduced: prefersReducedMotion(),
+          getLayout: (W, H) => {
+            const mobile = W < 760
+            const portraitH = mobile ? H * 0.6 : Math.min(H * 0.93, W * 0.62 / im.ratio)
+            const portraitX = mobile ? W * 0.56 : W * 0.5
+            const lr = lensRef.current?.getBoundingClientRect()
+            const cr = canvas.current.getBoundingClientRect()
+            const lens = lr && lr.width ? { x: lr.left - cr.left + lr.width / 2, y: lr.top - cr.top + lr.height / 2 } : { x: -10, y: H * 0.72 }
+            const pw = portraitH * im.ratio
+            return { portraitH, portraitX, portraitBottom: 0, lens, aim: { x: portraitX - pw * 0.12, y: H - portraitH * 0.62 } }
+          },
+        })
+        if (prefersReducedMotion()) stage.current.uniforms.uIntro.value = 1
+      } catch { setGlFailed(true) }
     })
-    return () => { alive = false; ff?.dispose() }
+    return () => { alive = false; stage.current?.dispose(); stage.current = null }
   }, [])
 
-  // Intro choreography — runs when the preloader shutters start lifting.
+  // ---- Opening choreography (after the preloader hands over) --------------------
   useGSAP(() => {
-    const reduce = prefersReducedMotion()
+    if (!introDone) return
     const q = gsap.utils.selector(root)
-    if (!introDone) {
-      if (!reduce) gsap.set(q('[data-intro]'), { autoAlpha: 0 })
-      return
-    }
-    if (reduce) { gsap.set(q('[data-intro]'), { autoAlpha: 1 }); return }
-
-    const split = SplitText.create(q('.hero__line'), { type: 'chars', charsClass: 'hc' })
-    gsap.set(q('[data-intro]'), { autoAlpha: 1 })
-    gsap.set(q('.hero__strike path'), { opacity: 0 })
-    const tl = gsap.timeline({ delay: 0.45 })
-    tl.from(split.chars, { yPercent: 118, rotate: 6, duration: 1.25, stagger: 0.022, ease: EASE.out })
-      .from(q('.hero__friction'), { yPercent: 118, duration: 1.25, ease: EASE.out }, 0.12)
-      .from(q('[data-rise]'), { y: 28, opacity: 0, duration: 1, stagger: 0.06, ease: EASE.out }, 0.55)
-      .add(() => {
-        const ff = field.current
-        if (ff) gsap.to(ff.uniforms.uIntro, { value: 1, duration: 2.6, ease: 'power2.out' })
-      }, 0.1)
-      .add(() => {
-        const path = q('.hero__strike path')[0]
-        const [d] = createDrawable(path)
-        animate(d, { draw: ['0 0', '0 1'], duration: 900, ease: 'inOutQuart', onBegin: () => gsap.set(path, { opacity: 1 }) })
-      }, 1.05)
+    if (prefersReducedMotion()) { gsap.set(q('.hero__reveal'), { autoAlpha: 1 }); return }
+    const split = SplitText.create(q('.hero__title')[0], { type: 'chars', charsClass: 'hero__char' })
+    const tl = gsap.timeline({ defaults: { ease: EASE.out } })
+    tl.set(q('.hero__reveal'), { autoAlpha: 1 })
+      .to({}, { duration: 2.6, ease: 'power2.inOut', onUpdate() { if (stage.current) stage.current.uniforms.uIntro.value = this.progress() } }, 0)
+      .from(split.chars, { yPercent: 120, rotate: 8, opacity: 0, filter: 'blur(14px)', duration: 1.3, stagger: 0.045 }, 0.55)
+      .from(q('.hero__role'), { opacity: 0, letterSpacing: '0.6em', duration: 1.4 }, 0.9)
+      .from(q('.hero__cta'), { opacity: 0, y: 24, scale: 0.9, duration: 1 }, 1.2)
+      .from(q('.hero__nav, .hero__projector'), { opacity: 0, duration: 1.2, stagger: 0.1 }, 0.3)
+      .from(q('.tl__line i'), { scaleX: 0, duration: 1.4, stagger: 0.12, ease: EASE.inOut }, 1.1)
+      .from(q('.tl__item'), { opacity: 0, y: 14, duration: 0.8, stagger: 0.1 }, 1.2)
+      .from(q('.hero__statement'), { opacity: 0, x: 30, duration: 1.1 }, 1.4)
     return () => split.revert()
   }, { scope: root, dependencies: [introDone] })
 
-  // Scroll: field settles into flow; type drifts apart in depth layers.
+  // ---- Scroll-away: the room dims, copy drifts apart ---------------------------
   useGSAP(() => {
     if (prefersReducedMotion()) return
     const q = gsap.utils.selector(root)
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: root.current, start: 'top top', end: 'bottom top', scrub: true,
-        onUpdate: (st) => field.current?.setOrder(0.06 + st.progress * 1.1),
-      },
-    })
-    tl.to(q('.hero__line--1'), { xPercent: -6, ease: 'none' }, 0)
-      .to(q('.hero__line--2'), { xPercent: 4, ease: 'none' }, 0)
-      .to(q('.hero__line--3'), { xPercent: -3, ease: 'none' }, 0)
-      .to(q('.hero__inner'), { yPercent: 14, opacity: 0.2, ease: 'none' }, 0)
+    gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true,
+      onUpdate: (s) => { if (stage.current) stage.current.uniforms.uScroll.value = s.progress } } })
+      .to(q('.hero__left'), { yPercent: -40, opacity: 0, ease: 'none' }, 0)
+      .to(q('.hero__statement'), { yPercent: -70, opacity: 0, ease: 'none' }, 0)
+      .to(q('.hero__canvas'), { scale: 1.08, yPercent: 8, ease: 'none' }, 0)
   }, { scope: root })
 
+  // ---- Research → Interface → Product -----------------------------------------
+  useEffect(() => {
+    if (!introDone || paused || prefersReducedMotion()) return
+    const id = setTimeout(() => setIdx((i) => (i + 1) % hero.stages.length), CYCLE)
+    return () => clearTimeout(id)
+  }, [idx, paused, introDone])
+
+  const s = hero.stages[idx]
+
   return (
-    <section ref={root} id="top" className="hero" aria-labelledby="hero-title">
-      <canvas ref={canvas} className="hero__field" aria-hidden="true" />
-      <div className="wrap hero__inner">
-        <header className="hero__id" data-intro>
-          <h1 id="hero-title" className="hero__name" data-rise>
-            <span className="hero__name-main">{person.name}</span>
-            <span className="hero__role">{person.role}</span>
-          </h1>
-          <p className="hero__where t-label" data-rise>
-            Based in Dhaka, Bangladesh<br />Booking · Travel · E-commerce
-          </p>
-        </header>
+    <section ref={root} id="top" className="hero stage-dark" aria-labelledby="hero-title">
+      {!glFailed ? (
+        <canvas ref={canvas} className="hero__canvas" aria-hidden="true" />
+      ) : (
+        <img className="hero__fallback" src={im.url(im.w)} alt="" />
+      )}
+      <span className="sr-only">Portrait of {person.fullName}</span>
+      <Projector ref={lensRef} className="hero__projector hero__reveal" />
 
-        <p className="hero__statement t-display" data-intro aria-label="I design the friction out.">
-          <span className="hero__line hero__line--1" aria-hidden="true">I design</span>
-          <span className="hero__row" aria-hidden="true">
-            <span className="hero__line hero__line--2">the</span>
-            <span className="hero__fword">
-              <span className="hero__friction t-serif" data-cursor="Smooth it">
-                <Decrypt text="friction" play={false} onHover />
-              </span>
-              <svg className="hero__strike" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M4 26 C 60 10, 110 34, 170 20 S 280 8, 330 22 S 380 26, 396 14" />
-              </svg>
-            </span>
-          </span>
-          <span className="hero__row hero__row--end" aria-hidden="true">
-            <span className="hero__line hero__line--3">out.</span>
-          </span>
-        </p>
+      <div className="hero__inner wrap">
+        <div className="hero__left hero__reveal">
+          <h1 id="hero-title" className="hero__title t-display">{hero.headline}</h1>
+          <p className="hero__role"><Decrypt text={hero.role} play={introDone} speed={30} /></p>
+          <Magnetic strength={0.25}>
+            <a className="hero__cta" href="#work" onClick={(e) => { e.preventDefault(); scrollToTarget('#work') }} data-cursor="Scroll">
+              Explore my work <Icon name="arrow" size={18} />
+            </a>
+          </Magnetic>
+        </div>
 
-        <div className="hero__foot" data-intro>
-          <div className="hero__intro" data-rise>
-            <p>{person.intro}</p>
-            <div className="hero__ctas">
-              <Magnetic>
-                <a className="btn" href="#production" onClick={(e) => { e.preventDefault(); scrollToTarget('#production') }}>
-                  See the work <span className="btn__icon"><Icon name="down" /></span>
-                </a>
-              </Magnetic>
-              <a className="btn btn--ghost" href={import.meta.env.BASE_URL + person.resume} download>
-                Résumé (PDF) <span className="btn__icon"><Icon name="file" /></span>
-              </a>
-            </div>
-          </div>
-          <dl className="hero__stats" data-rise>
-            {stats.map((s) => (
-              <div key={s.label} className="hero__stat">
-                <dt className="t-label">{s.label}</dt>
-                <dd><span className="hero__stat-v">{s.value}</span>{s.unit && <small>{s.unit}</small>}</dd>
-              </div>
-            ))}
-          </dl>
-          <button className="hero__badge" data-rise onClick={() => scrollToTarget('#production')} aria-label="Scroll to selected work">
-            <CircularText text="SCROLL · SEE HOW IT FLOWS · " />
-            <span className="hero__badge-arrow"><Icon name="down" size={20} /></span>
-          </button>
+        <div className="hero__statement hero__reveal" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p key={s.id} className="hero__say"
+              initial="hide" animate="show" exit="out"
+              variants={{ show: { transition: { staggerChildren: 0.035 } }, out: { opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.35 } } }}>
+              {[...s.lead.split(' ').map((w) => ({ w, a: true })), ...s.rest.split(' ').map((w) => ({ w }))].map((x, i) => (
+                <motion.span key={i} className={x.a ? 'hero__lead' : undefined}
+                  variants={{ hide: { opacity: 0, y: 14, filter: 'blur(8px)' }, show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: BEZIER.out } } }}>
+                  {x.w}{' '}
+                </motion.span>
+              ))}
+            </motion.p>
+          </AnimatePresence>
         </div>
       </div>
+
+      <nav className="hero__nav hero__timeline wrap hero__reveal" aria-label="How I work" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+        {hero.stages.map((st, i) => (
+          <div className="tl__seg" key={st.id}>
+            <button className={`tl__item ${i === idx ? 'is-active' : ''}`} onClick={() => setIdx(i)} aria-pressed={i === idx}>
+              <span className="tl__dot-slot" aria-hidden="true">
+                {i === idx && <motion.span layoutId="tl-dot" className="tl__dot" transition={{ type: 'spring', stiffness: 220, damping: 26 }} />}
+              </span>
+              {st.label}
+            </button>
+            {i < hero.stages.length - 1 && (
+              <span className="tl__line" aria-hidden="true">
+                <i />
+                {i === idx && !paused && <b key={idx} className="tl__fill" style={{ animationDuration: `${CYCLE}ms` }} />}
+                {i < idx && <b className="tl__fill is-done" />}
+              </span>
+            )}
+          </div>
+        ))}
+      </nav>
+
+      <div className="hero__hint t-label hero__reveal" aria-hidden="true">Move over the portrait</div>
     </section>
   )
 }

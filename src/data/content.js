@@ -31,12 +31,23 @@ export const stats = [
 
 export const sections = [
   { id: 'top', num: '00', label: 'Intro' },
-  { id: 'production', num: '01', label: 'In production' },
+  { id: 'work', num: '01', label: 'Now shipping' },
   { id: 'case-studies', num: '02', label: 'Case studies' },
-  { id: 'explorations', num: '03', label: 'Independent work' },
-  { id: 'profile', num: '04', label: 'Profile' },
+  { id: 'projects', num: '03', label: 'Projects' },
+  { id: 'about', num: '04', label: 'About' },
   { id: 'contact', num: '05', label: 'Contact' },
 ]
+
+/* ---------- Hero: the three stages of how I work ---------- */
+export const hero = {
+  headline: 'I look closer.',
+  role: 'UI/UX & Product Designer',
+  stages: [
+    { id: 'research', label: 'Research', lead: 'I research', rest: 'how people use products and design clearer ways through them.' },
+    { id: 'interface', label: 'Interface', lead: 'I design', rest: 'interfaces that remove steps, from first search to confirmation.' },
+    { id: 'product', label: 'Product', lead: 'I ship', rest: 'booking products end to end, from Figma files to live code.' },
+  ],
+}
 
 /* ---------- 01 · Professional work — Obaknil OTA ---------- */
 export const obaknil = {
@@ -48,6 +59,7 @@ export const obaknil = {
   products: [
     {
       id: 'engine',
+      image: 'obaknil-engine', kind: 'desktop',
       name: 'Booking Engine',
       status: 'Live',
       tags: ['Figma', 'UI/UX'],
@@ -57,6 +69,7 @@ export const obaknil = {
     },
     {
       id: 'mobile',
+      image: 'obaknil-app', image2: 'obaknil-splash', kind: 'phone',
       name: 'Mobile Application',
       status: 'Live',
       tags: ['Figma', 'UI/UX'],
@@ -68,6 +81,7 @@ export const obaknil = {
     },
     {
       id: 'super',
+      image: 'obaknil-super', kind: 'desktop',
       name: 'Super Admin Dashboard',
       status: 'Figma',
       tags: ['Figma', 'UI/UX'],
@@ -83,6 +97,7 @@ export const obaknil = {
     },
     {
       id: 'hotelier',
+      image: 'obaknil-hotelier', kind: 'desktop',
       name: 'Hotelier Admin Dashboard',
       status: 'Figma',
       tags: ['Figma', 'UI/UX'],

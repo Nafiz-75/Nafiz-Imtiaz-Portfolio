@@ -3,7 +3,7 @@
    ========================================================================== */
 :root {
   /* Type families */
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-display: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Instrument Serif', 'Times New Roman', serif;
   --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
@@ -16,7 +16,7 @@
   --step-3: clamp(1.75rem, 1.5rem + 1.1vw, 2.75rem);
   --step-4: clamp(2.25rem, 1.8rem + 2vw, 4rem);
   --step-5: clamp(2.75rem, 2rem + 3.4vw, 6rem);
-  --step-display: clamp(3.4rem, 1.6rem + 8.4vw, 11.5rem);
+  --step-display: clamp(3.2rem, 1.4rem + 7.2vw, 9.5rem);
 
   /* Spacing (4pt rhythm) */
   --space-1: 0.25rem;
@@ -61,55 +61,58 @@
   --z-loader: 100;
 }
 
-@media (min-width: 1024px) {
-  :root { --rail: 88px; }
-}
 
-/* ---------- Light: warm paper, ink, signal vermilion ---------- */
+/* ---------- Dark (default): warm black stage, bone text, projector orange ---------- */
 :root,
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f2efe8;
-  --bg-elev: #faf8f3;
-  --bg-sunk: #e8e4da;
-  --ink: #141311;
-  --ink-2: #47443e;
-  --ink-3: #6b675f;
-  --line: rgb(20 19 17 / 0.13);
-  --line-strong: rgb(20 19 17 / 0.28);
-  --accent: #c7361a;
-  --accent-ink: #ffffff;
-  --accent-soft: rgb(199 54 26 / 0.1);
-  --live: #1d7a46;
-  --shadow-1: 0 1px 2px rgb(30 24 12 / 0.06), 0 8px 24px -12px rgb(30 24 12 / 0.18);
-  --shadow-2: 0 2px 6px rgb(30 24 12 / 0.06), 0 40px 80px -30px rgb(30 24 12 / 0.35);
-  --frame: #dcd7cb;
-  --scrim: rgb(242 239 232 / 0.78);
-  --gl-ink: 20, 19, 17;
-  --gl-accent: 199, 54, 26;
-  --gl-alpha: 0.46;
-}
-
-/* ---------- Dark: not inverted — deep graphite, warm bone text, hotter signal ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d0e0d;
-  --bg-elev: #161715;
-  --bg-sunk: #080908;
-  --ink: #ece8df;
-  --ink-2: #b4afa4;
-  --ink-3: #8d887e;
-  --line: rgb(236 232 223 / 0.12);
-  --line-strong: rgb(236 232 223 / 0.26);
-  --accent: #ff6b3d;
-  --accent-ink: #160803;
-  --accent-soft: rgb(255 107 61 / 0.12);
-  --live: #4fd48a;
+  --bg: #0b0807;
+  --bg-elev: #15100d;
+  --bg-sunk: #070504;
+  --ink: #f3ebe1;
+  --ink-2: #c0b4a7;
+  --ink-3: #93877b;
+  --line: rgb(243 235 225 / 0.11);
+  --line-strong: rgb(243 235 225 / 0.24);
+  --accent: #f0592b;
+  --accent-ink: #170704;
+  --accent-soft: rgb(240 89 43 / 0.14);
+  --live: #5fd58f;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
-  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 40px 90px -30px rgb(0 0 0 / 0.85);
-  --frame: #232421;
-  --scrim: rgb(13 14 13 / 0.8);
-  --gl-ink: 236, 232, 223;
-  --gl-accent: 255, 107, 61;
-  --gl-alpha: 0.36;
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 50px 100px -30px rgb(0 0 0 / 0.9);
+  --frame: #1d1612;
+  --scrim: rgb(11 8 7 / 0.82);
+  --gl-bg: 11, 8, 7;
+  --gl-accent: 240, 89, 43;
+}
+
+/* ---------- Light: warm paper, same projector orange ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f1ebe2;
+  --bg-elev: #faf6f0;
+  --bg-sunk: #e5ddd1;
+  --ink: #18110c;
+  --ink-2: #4a4038;
+  --ink-3: #6e635a;
+  --line: rgb(24 17 12 / 0.12);
+  --line-strong: rgb(24 17 12 / 0.26);
+  --accent: #c9441a;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(201 68 26 / 0.1);
+  --live: #1d7a46;
+  --shadow-1: 0 1px 2px rgb(40 24 12 / 0.06), 0 8px 24px -12px rgb(40 24 12 / 0.2);
+  --shadow-2: 0 2px 6px rgb(40 24 12 / 0.06), 0 50px 90px -30px rgb(40 24 12 / 0.4);
+  --frame: #ddd3c5;
+  --scrim: rgb(241 235 226 / 0.82);
+  --gl-bg: 241, 235, 226;
+  --gl-accent: 201, 68, 26;
+}
+
+/* The hero is a projection room in both themes. */
+.stage-dark {
+  color-scheme: dark;
+  --bg: #0b0807; --ink: #f3ebe1; --ink-2: #c9bdb0; --ink-3: #9a8e82;
+  --line: rgb(243 235 225 / 0.14); --line-strong: rgb(243 235 225 / 0.3);
+  --accent: #f0592b; --accent-ink: #170704;
 }

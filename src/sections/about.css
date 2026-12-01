@@ -1,0 +1,47 @@
+.ab { padding-bottom: 0; }
+.ab__statement {
+  margin-top: var(--space-6);
+  font-size: clamp(1.7rem, 1rem + 2.6vw, 3.6rem); font-weight: 550; letter-spacing: -0.045em; line-height: 1.08;
+  max-width: 26ch; text-wrap: pretty;
+}
+.ab__w { transition: color 0.3s; }
+.ab__stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5);
+  margin-top: clamp(3rem, 6vw, 5rem); padding-block: var(--space-6); border-block: 1px solid var(--line);
+}
+.ab__stats div { display: flex; flex-direction: column; gap: 0.4rem; }
+.ab__stats dd { font-size: var(--step-5); font-weight: 600; letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ab__stats dd small { font-size: 0.35em; letter-spacing: 0; color: var(--accent); margin-left: 0.2em; }
+.ab__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); margin-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
+.ab__h { margin-bottom: var(--space-4); color: var(--accent); }
+.ab__job { border-top: 1px solid var(--line); }
+.ab__job:last-child { border-bottom: 1px solid var(--line); }
+.ab__job-head {
+  width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto 44px; grid-template-areas: 'role period plus' 'org org plus';
+  gap: 0.25rem var(--space-4); align-items: center; padding: var(--space-4) 0; min-height: 64px;
+}
+.ab__role { grid-area: role; display: flex; align-items: center; gap: 0.7rem; font-size: var(--step-2); font-weight: 560; letter-spacing: -0.035em; }
+.ab__org { grid-area: org; color: var(--ink-2); font-size: 0.95rem; }
+.ab__period { grid-area: period; }
+.ab__plus { grid-area: plus; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); transition: transform 0.5s var(--ease-out), background 0.3s, color 0.3s; }
+.ab__job.is-open .ab__plus { transform: rotate(45deg); background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.ab__points { overflow: hidden; display: grid; gap: 0.5rem; }
+.ab__points li { position: relative; padding-left: 1.2rem; color: var(--ink-2); max-width: 62ch; }
+.ab__points li:last-child { padding-bottom: var(--space-5); }
+.ab__points li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--accent); }
+.ab__side { display: grid; gap: var(--space-6); align-content: start; }
+.ab__big { font-size: var(--step-1); font-weight: 560; letter-spacing: -0.025em; }
+.ab__ul { display: grid; gap: 0.45rem; }
+.ab__ul li { color: var(--ink); font-size: 0.95rem; }
+.ab__ul span { color: var(--ink-3); }
+.ab__two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.ab__tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ab__marquee .vm__item { font-size: var(--step-3); }
+@media (max-width: 900px) {
+  .ab__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .ab__job-head { grid-template-columns: 1fr 44px; grid-template-areas: 'role plus' 'org plus' 'period plus'; }
+  .ab__two { grid-template-columns: 1fr; }
+}

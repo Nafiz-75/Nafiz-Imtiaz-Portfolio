@@ -1,5 +1,5 @@
 .ct { padding-bottom: 0; background: var(--bg-elev); border-top: 1px solid var(--line); }
-.ct__title { font-size: clamp(3rem, 1.2rem + 7.6vw, 10.5rem); margin: var(--space-7) 0 var(--space-9); }
+.ct__title { font-size: clamp(3rem, 1.2rem + 7vw, 9.5rem); margin: var(--space-6) 0 var(--space-8); }
 .ct__line { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .ct__word { display: inline-block; will-change: transform; }
 .ct__line:nth-child(2) { padding-left: 1em; }

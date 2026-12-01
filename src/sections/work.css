@@ -1,0 +1,81 @@
+/* Shared chapter kicker */
+.kicker { display: flex; align-items: center; gap: 0.9rem; white-space: nowrap; }
+@media (max-width: 600px) { .kicker { flex-wrap: wrap; row-gap: 0.3rem; white-space: normal; } }
+.kicker__rule { flex: 0 0 4rem; height: 1px; background: var(--line-strong); }
+
+.ws { padding-block: clamp(5rem, 3rem + 6vw, 9rem); overflow: clip; }
+.ws__head { grid-area: head; display: grid; gap: var(--space-5); }
+.ws__lede { display: grid; gap: var(--space-3); }
+.ws__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  grid-template-areas: 'head stage' 'list stage' 'detail stage';
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(2rem, 5vw, 6rem); row-gap: var(--space-6);
+}
+.ws__list { grid-area: list; border-top: 1px solid var(--line); }
+.ws__item {
+  position: relative; width: 100%;
+  display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: center; gap: var(--space-3);
+  min-height: 64px; padding: 0.9rem 0; text-align: left;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3); transition: color 0.35s;
+}
+.ws__item::before {
+  content: ''; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.7s var(--ease-out);
+}
+.ws__item.is-active { color: var(--ink); }
+.ws__item.is-active::before { transform: scaleX(1); }
+.ws__item:hover { color: var(--ink); }
+.ws__name { font-size: var(--step-1); font-weight: 560; letter-spacing: -0.025em; transition: transform 0.5s var(--ease-out); }
+.ws__item.is-active .ws__name { transform: translateX(0.35rem); }
+.ws__item.is-active .ws__num { color: var(--accent); }
+.ws__detail { grid-area: detail; min-height: 210px; }
+.ws__detail .t-h3 { margin-bottom: var(--space-3); }
+.ws__detail .t-body { margin-bottom: var(--space-5); }
+
+/* 3D stack */
+.ws__stage { grid-area: stage; position: sticky; top: calc(var(--header-h) + 10vh); perspective: 1900px; perspective-origin: 50% 30%; align-self: start; margin-top: 8vh; }
+.ws__tilt { transform-style: preserve-3d; }
+.ws__deck {
+  position: relative; aspect-ratio: 16 / 11; transform-style: preserve-3d;
+  container-type: size; transform: rotateX(6deg) rotateY(-16deg);
+  margin-right: 6%; margin-top: 6%;
+}
+.ws__card {
+  position: absolute; left: 0; bottom: 0;
+  width: min(100cqw, calc((100cqh - 30px) * var(--r)));
+  transform-origin: 50% 100%;
+  border-radius: 12px; cursor: pointer; padding: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.ws__card--phone { width: min(78cqw, calc(100cqh * var(--r))); left: 8%; }
+.ws__window {
+  border-radius: 12px; overflow: hidden; background: #120d0a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 50px 90px -30px rgb(0 0 0 / 0.75), 0 0 80px -30px rgb(240 89 43 / 0.25);
+}
+.ws__bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: #1b1410; color: #a39689; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; }
+.ws__bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a2c24; }
+.ws__bar i:first-child { background: #f0592b; }
+.ws__bar span { margin-left: auto; margin-right: auto; padding: 2px 14px; border-radius: 99px; background: #261c16; }
+.ws__window .media { border-radius: 0; background: #120d0a; }
+.ws__phones { display: flex; gap: 6%; justify-content: center; align-items: flex-end; }
+.ws__phone {
+  width: 46%; padding: 2.4%; border-radius: 28px; background: #16100c;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 50px 80px -30px rgb(0 0 0 / 0.8);
+}
+.ws__phone:first-child { transform: translateY(-8%); }
+.ws__phone .media { border-radius: 22px; }
+.ws__floor {
+  position: absolute; left: 0; right: 0; bottom: -10%; height: 30%;
+  background: radial-gradient(ellipse at 50% 0%, rgb(240 89 43 / 0.22), transparent 65%);
+  filter: blur(20px); pointer-events: none; z-index: -1;
+}
+
+@media (max-width: 1023px) {
+  .ws__grid { grid-template-columns: 1fr; grid-template-areas: 'head' 'stage' 'list' 'detail'; grid-template-rows: none; }
+  .ws__stage { position: relative; top: 0; margin: var(--space-5) 0 var(--space-6); }
+  .ws__deck { margin-right: 10%; }
+}

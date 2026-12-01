@@ -13,7 +13,7 @@ export default function Contact() {
   const [copied, setCopied] = useState(false)
   const time = useDhakaTime()
 
-  // The closing headline assembles from the field's motif: letters arrive along a current.
+  // The closing headline rises line by line, like the hero's.
   useGSAP(() => {
     if (prefersReducedMotion()) return
     gsap.from(root.current.querySelectorAll('.ct__word'), {
@@ -29,11 +29,10 @@ export default function Contact() {
   return (
     <section ref={root} id="contact" className="section ct" aria-labelledby="ct-title">
       <div className="wrap">
-        <p className="chapter-head__meta t-label"><span className="chapter-head__num">05</span> Contact</p>
+        <p className="kicker t-label"><span className="accent">05</span> Contact <span className="kicker__rule" /> Open to opportunities</p>
         <h2 id="ct-title" className="ct__title t-display">
-          <span className="ct__line"><span className="ct__word">Let’s design</span></span>
-          <span className="ct__line"><span className="ct__word">the <span className="t-serif accent">friction</span></span></span>
-          <span className="ct__line"><span className="ct__word">out, together.</span></span>
+          <span className="ct__line"><span className="ct__word">Let’s look</span></span>
+          <span className="ct__line"><span className="ct__word"><span className="t-serif accent">closer,</span> together.</span></span>
         </h2>
 
         <div className="ct__grid">

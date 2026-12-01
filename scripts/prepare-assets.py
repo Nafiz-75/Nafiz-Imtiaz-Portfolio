@@ -35,6 +35,8 @@ SOURCES = {
     "courier": "courier.webp",
     "ecostay": "ecostay.webp",
     "portrait": "hero-cutout.jpg",
+    "obaknil-super": "Super Admin Dashboard.png",
+    "obaknil-hotelier": "Hotelier Dashboard Panel.png",
 }
 
 # Logo / mark artwork: composed onto a card using the artwork's own edge colour.
@@ -57,7 +59,7 @@ def lqip(im: Image.Image) -> str:
 def export(slug: str, im: Image.Image, quality: int = 88) -> dict:
     im = im.convert("RGB")
     w, h = im.size
-    widths = [x for x in WIDTHS if x < w] + [w]
+    widths = [x for x in WIDTHS if x < w] + ([w] if w <= WIDTHS[-1] else [])
     for tw in widths:
         th = round(h * tw / w)
         frame = im if tw == w else im.resize((tw, th), Image.LANCZOS)
