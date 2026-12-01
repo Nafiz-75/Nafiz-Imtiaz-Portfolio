@@ -12,7 +12,7 @@ export const person = {
   phoneHref: 'tel:+8801781719178',
   resume: 'Nafiz-Imtiaz-Resume.pdf',
   intro:
-    'Research-driven UI/UX designer with almost two years of freelance and full-time experience. I turn real user behaviour into clear, conversion-focused products, from research and information architecture to scalable design systems and developer-ready handoff.',
+    'Research-driven UI/UX designer with almost two years of freelance and full-time experience. I turn real user behaviour into clear, conversion-focused products, designing in Figma and building live front-end prototypes in React, so ideas are tested in the browser, not just on the canvas.',
   summary:
     'I specialise in travel, e-commerce and booking experiences, turning business goals and real user behaviour into low-friction journeys from search to confirmation. A Computer Science Engineering background lets me design feasible, scalable systems and work closely with product and engineering teams.',
   socials: [
