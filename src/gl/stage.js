@@ -1,12 +1,12 @@
 import {
   WebGLRenderer, Scene, OrthographicCamera, PlaneGeometry, ShaderMaterial, Mesh,
-  TextureLoader, SRGBColorSpace, LinearFilter, Vector2, Vector4,
+  TextureLoader, NoColorSpace, LinearFilter, Vector2, Vector4,
 } from 'three'
 
 /**
  * "I look closer." — the hero projection room, one full-screen fragment shader.
  *  · A projector beam (with drifting dust) is thrown from the lens at the bottom-left.
- *  · The portrait is keyed off its black backdrop, warmed by the beam on its lit side.
+ *  · The portrait is a real alpha cutout, shown in its true colours.
  *  · A grainy, desaturated echo of the portrait drifts behind it (a double exposure).
  *  · The pointer carries a lens: inside it the photo is magnified with a chromatic split.
  *  · uIntro runs the projector "warming up": flicker, then a dissolve into the image.
@@ -43,15 +43,12 @@ const frag = /* glsl */ `
   }
   float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
 
-  // Portrait sample keyed off its black backdrop. rgb + alpha.
+  // Portrait sample from the real alpha cutout (straight alpha, true colour).
   vec4 portrait(vec2 uv){
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
-    vec3 t = texture2D(uMap, uv).rgb;
-    float m = max(t.r, max(t.g, t.b));
-    float a = smoothstep(0.018, 0.075, m) * uReady;
-    // fade the bottom crop edge into the floor
-    a *= smoothstep(0.0, 0.07, uv.y);
-    return vec4(t, a);
+    vec4 t = texture2D(uMap, uv);
+    t.a *= uReady * smoothstep(0.0, 0.035, uv.y);
+    return t;
   }
 
   void main(){
@@ -105,19 +102,13 @@ const frag = /* glsl */ `
     float lensMask = (1.0 - smoothstep(uLensR - 1.5 * uDpr, uLensR, ld)) * uLens;
     vec2 zuv = muv + (uv - muv) / 1.7;
     vec2 suv = mix(uv, zuv, lensMask);
-    vec2 ca = (suv - muv) * 0.012 * lensMask;
+    vec2 ca = (suv - muv) * 0.004 * lensMask;
     vec4 s = portrait(suv);
     s.r = mix(s.r, portrait(suv + ca).r, lensMask);
     s.b = mix(s.b, portrait(suv - ca).b, lensMask);
 
-    // Grade: warm key from the projector side, cool-dim shadow side.
-    float lit = smoothstep(1.05, -0.1, uv.x);
-    vec3 pc = s.rgb * vec3(1.06, 0.96, 0.88);
-    pc *= mix(0.62, 1.12, lit);
-    pc += s.rgb * orange * 0.42 * lit * smoothstep(0.2, 0.8, uv.y);
-    // rim of orange light on the lit silhouette edge
-    pc += orange * 0.18 * (1.0 - smoothstep(0.08, 0.5, s.a)) * s.a * lit;
-    pc = mix(pc, pc * 1.12 + 0.015, lensMask);
+    // The photo is shown exactly as shot: no grading, no tint.
+    vec3 pc = s.rgb;
 
     // Intro dissolve: the projected image "burns in" from the light.
     float n = fbm(uv * 5.0 + 3.0);
@@ -159,8 +150,9 @@ export function createStage(canvas, { src, ratio, reduced = false, getLayout }) 
   scene.add(mesh)
 
   new TextureLoader().load(src, (tex) => {
-    tex.colorSpace = SRGBColorSpace
+    tex.colorSpace = NoColorSpace // shader works in display space: photo pixels pass through untouched
     tex.minFilter = LinearFilter
+    tex.premultiplyAlpha = false
     tex.generateMipmaps = false
     u.uMap.value = tex
     u.uReady.value = 1

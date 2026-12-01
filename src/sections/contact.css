@@ -1,4 +1,4 @@
-.ct { padding-bottom: 0; background: var(--bg-elev); border-top: 1px solid var(--line); }
+.ct { padding-bottom: 0; background: radial-gradient(ellipse at 20% 0%, rgb(240 89 43 / 0.08), transparent 55%), var(--bg); border-top: 1px solid var(--line); }
 .ct__title { font-size: clamp(3rem, 1.2rem + 7vw, 9.5rem); margin: var(--space-6) 0 var(--space-8); }
 .ct__line { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .ct__word { display: inline-block; will-change: transform; }

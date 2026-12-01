@@ -38,11 +38,6 @@
 .hdr__link svg { transition: transform 0.4s var(--ease-out); }
 .hdr__link:hover svg { transform: translate(2px, -2px); }
 
-.theme-toggle {
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--line-strong); transition: background 0.3s, color 0.3s;
-}
-.theme-toggle:hover { background: var(--ink); color: var(--bg); }
 
 .hdr__menu {
   position: relative; display: none; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.4rem 0 1rem;
@@ -57,7 +52,7 @@
   .hdr__menu { display: inline-flex; }
 }
 
-.menu { position: fixed; inset: 0; z-index: var(--z-menu); background: var(--ink); color: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+.menu { position: fixed; inset: 0; z-index: var(--z-menu); background: var(--charcoal); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
 .menu__inner {
   min-height: 100%; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-8);
   padding: calc(var(--header-h) + var(--space-6)) var(--gutter) var(--space-6);
@@ -65,25 +60,23 @@
 .menu__nav ol { display: grid; }
 .menu__link {
   display: grid; grid-template-columns: 3.5rem 1fr; grid-template-rows: auto auto; column-gap: var(--space-4);
-  padding-block: clamp(0.6rem, 1.6vh, 1.1rem); border-bottom: 1px solid color-mix(in srgb, var(--bg) 14%, transparent);
+  padding-block: clamp(0.6rem, 1.6vh, 1.1rem); border-bottom: 1px solid var(--line);
 }
 .menu__num { grid-row: span 2; align-self: center; color: var(--accent); }
 .menu__word {
   font-family: var(--font-display); font-size: clamp(2rem, 1rem + 4.2vw, 4.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1;
   transition: transform 0.6s var(--ease-out), color 0.3s;
 }
-.menu__sub { font-size: 0.9rem; color: color-mix(in srgb, var(--bg) 62%, transparent); margin-top: 0.3rem; }
+.menu__sub { font-size: 0.9rem; color: var(--ink-3); margin-top: 0.3rem; }
 .menu__link:hover .menu__word, .menu__link:focus-visible .menu__word { transform: translateX(0.4em); color: var(--accent); }
 .menu__side { display: grid; grid-template-rows: 1fr auto; gap: var(--space-6); }
 .menu__preview { position: relative; align-self: center; border-radius: var(--radius-m); overflow: hidden; min-height: 240px; display: grid; place-items: center; }
 .menu__preview .media { border-radius: var(--radius-m); max-height: 52vh; }
-.menu__preview-text { color: var(--bg); text-align: center; padding: var(--space-6); overflow-wrap: anywhere; }
+.menu__preview-text { color: var(--ink); text-align: center; padding: var(--space-6); overflow-wrap: anywhere; }
 .menu__contact { display: grid; gap: var(--space-2); }
-.menu__contact .t-label { color: color-mix(in srgb, var(--bg) 60%, transparent); }
+.menu__contact .t-label { color: var(--ink-3); }
 .menu__mail { font-family: var(--font-display); font-size: var(--step-2); font-weight: 560; letter-spacing: -0.02em; justify-self: start; }
 .menu__socials { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
-.menu .link-pill { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 30%, transparent); }
-.menu .link-pill:hover { background: var(--bg); color: var(--ink); }
 .menu :focus-visible { outline-color: var(--accent); }
 @media (max-width: 900px) {
   .menu__inner { grid-template-columns: 1fr; gap: var(--space-6); }
@@ -93,6 +86,4 @@
 
 /* Header floats above the open menu with inverted local tokens. */
 .hdr.is-over-menu { z-index: calc(var(--z-menu) + 1); background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-theme='light'] .hdr.is-over-menu { --ink: #f1ebe2; --bg: #18110c; --ink-2: #c0b4a7; --line-strong: rgb(241 235 226 / 0.3); }
-[data-theme='dark'] .hdr.is-over-menu { --ink: #0b0807; --bg: #f3ebe1; --ink-2: #4a4038; --line-strong: rgb(11 8 7 / 0.3); }
 .hdr.is-over-menu .hdr__links { visibility: hidden; }

@@ -27,7 +27,7 @@
 }
 .ws__item.is-active { color: var(--ink); }
 .ws__item.is-active::before { transform: scaleX(1); }
-.ws__item:hover { color: var(--ink); }
+@media (hover: hover) { .ws__item:hover { color: var(--ink); } }
 .ws__name { font-size: var(--step-1); font-weight: 560; letter-spacing: -0.025em; transition: transform 0.5s var(--ease-out); }
 .ws__item.is-active .ws__name { transform: translateX(0.35rem); }
 .ws__item.is-active .ws__num { color: var(--accent); }
@@ -79,3 +79,7 @@
   .ws__stage { position: relative; top: 0; margin: var(--space-5) 0 var(--space-6); }
   .ws__deck { margin-right: 10%; }
 }
+
+.ws__controls { display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin-top: clamp(1.5rem, 3vw, 2.5rem); position: relative; z-index: 2; }
+.ws__controls .t-label { min-width: 4.5rem; text-align: center; }
+.ws__card:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }

@@ -62,57 +62,29 @@
 }
 
 
-/* ---------- Dark (default): warm black stage, bone text, projector orange ---------- */
-:root,
-[data-theme='dark'] {
+/* ---------- One theme: deep charcoal, bone text, projector orange ---------- */
+:root {
   color-scheme: dark;
-  --bg: #0b0807;
-  --bg-elev: #15100d;
-  --bg-sunk: #070504;
-  --ink: #f3ebe1;
-  --ink-2: #c0b4a7;
-  --ink-3: #93877b;
-  --line: rgb(243 235 225 / 0.11);
-  --line-strong: rgb(243 235 225 / 0.24);
+  --bg: #0e0d0c;
+  --charcoal: #171615;
+  --bg-elev: #1c1b1a;
+  --bg-sunk: #080707;
+  --ink: #f2ede6;
+  --ink-2: #bdb6ad;
+  --ink-3: #8e877f;
+  --line: rgb(242 237 230 / 0.1);
+  --line-strong: rgb(242 237 230 / 0.22);
   --accent: #f0592b;
   --accent-ink: #170704;
-  --accent-soft: rgb(240 89 43 / 0.14);
+  --accent-soft: rgb(240 89 43 / 0.13);
   --live: #5fd58f;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
   --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 50px 100px -30px rgb(0 0 0 / 0.9);
-  --frame: #1d1612;
-  --scrim: rgb(11 8 7 / 0.82);
-  --gl-bg: 11, 8, 7;
+  --frame: #242220;
+  --scrim: rgb(14 13 12 / 0.84);
+  --gl-bg: 14, 13, 12;
   --gl-accent: 240, 89, 43;
 }
 
-/* ---------- Light: warm paper, same projector orange ---------- */
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f1ebe2;
-  --bg-elev: #faf6f0;
-  --bg-sunk: #e5ddd1;
-  --ink: #18110c;
-  --ink-2: #4a4038;
-  --ink-3: #6e635a;
-  --line: rgb(24 17 12 / 0.12);
-  --line-strong: rgb(24 17 12 / 0.26);
-  --accent: #c9441a;
-  --accent-ink: #ffffff;
-  --accent-soft: rgb(201 68 26 / 0.1);
-  --live: #1d7a46;
-  --shadow-1: 0 1px 2px rgb(40 24 12 / 0.06), 0 8px 24px -12px rgb(40 24 12 / 0.2);
-  --shadow-2: 0 2px 6px rgb(40 24 12 / 0.06), 0 50px 90px -30px rgb(40 24 12 / 0.4);
-  --frame: #ddd3c5;
-  --scrim: rgb(241 235 226 / 0.82);
-  --gl-bg: 241, 235, 226;
-  --gl-accent: 201, 68, 26;
-}
-
-/* The hero is a projection room in both themes. */
-.stage-dark {
-  color-scheme: dark;
-  --bg: #0b0807; --ink: #f3ebe1; --ink-2: #c9bdb0; --ink-3: #9a8e82;
-  --line: rgb(243 235 225 / 0.14); --line-strong: rgb(243 235 225 / 0.3);
-  --accent: #f0592b; --accent-ink: #170704;
-}
+/* The hero keeps its own warm-black projection room. */
+.stage-dark { --bg: #0b0807; }

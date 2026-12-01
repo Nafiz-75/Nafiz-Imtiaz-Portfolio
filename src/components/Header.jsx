@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore, setStore } from '../lib/store'
 import { scrollToTarget, getLenis } from '../lib/smooth'
 import { person } from '../data/content'
-import ThemeToggle from './ThemeToggle'
 import Icon from './Icon'
 import './nav.css'
 
@@ -58,7 +57,6 @@ export default function Header() {
               <Roll>Résumé</Roll><Icon name="arrow" size={16} /><span className="sr-only"> (PDF, opens in a new tab)</span>
             </a>
           </nav>
-          <ThemeToggle />
           <button className={`hdr__menu ${menuOpen ? 'is-open' : ''}`} onClick={() => setStore({ menuOpen: !menuOpen })}
             aria-expanded={menuOpen} aria-controls="site-menu">
             <span>{menuOpen ? 'Close' : 'Menu'}</span>

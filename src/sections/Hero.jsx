@@ -23,6 +23,7 @@ export default function Hero() {
   const [paused, setPaused] = useState(false)
   const [glFailed, setGlFailed] = useState(false)
   const im = getImage('portrait')
+  const cut = `${import.meta.env.BASE_URL}img/portrait-cut-862.webp`
 
   // ---- WebGL projection room -------------------------------------------------
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function Hero() {
       if (!alive || !canvas.current) return
       try {
         stage.current = createStage(canvas.current, {
-          src: im.url(im.w), ratio: im.ratio, reduced: prefersReducedMotion(),
+          src: cut, ratio: im.ratio, reduced: prefersReducedMotion(),
           getLayout: (W, H) => {
             const mobile = W < 760
             const portraitH = mobile ? H * 0.6 : Math.min(H * 0.93, W * 0.62 / im.ratio)
@@ -93,7 +94,7 @@ export default function Hero() {
       {!glFailed ? (
         <canvas ref={canvas} className="hero__canvas" aria-hidden="true" />
       ) : (
-        <img className="hero__fallback" src={im.url(im.w)} alt="" />
+        <img className="hero__fallback" src={cut} alt="" />
       )}
       <span className="sr-only">Portrait of {person.fullName}</span>
       <Projector ref={lensRef} className="hero__projector hero__reveal" />

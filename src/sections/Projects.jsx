@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BEZIER, prefersReducedMotion } from '../lib/motion'
 import { useNear } from '../lib/hooks'
-import { getLenis } from '../lib/smooth'
 import { getImage } from '../lib/images'
 import { projects } from '../data/content'
 import { RevealText, RevealBlock } from '../components/Reveal'
@@ -35,7 +34,6 @@ export default function Projects() {
           reduced: prefersReducedMotion(),
           onActive: setActive,
           onSelect: setOpen,
-          getScrollVelocity: () => getLenis()?.velocity ?? 0,
         })
       } catch { setFailed(true) }
     })

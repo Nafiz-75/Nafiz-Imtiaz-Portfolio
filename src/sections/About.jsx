@@ -23,7 +23,7 @@ export default function About() {
   }, { scope: root })
 
   return (
-    <section ref={root} id="about" className="section ab" aria-labelledby="ab-title">
+    <section ref={root} id="about" className="section ab surface-charcoal" aria-labelledby="ab-title">
       <div className="wrap">
         <p className="kicker t-label"><span className="accent">04</span> About <span className="kicker__rule" /> {person.location}</p>
         <h2 id="ab-title" className="sr-only">About {person.fullName}</h2>
