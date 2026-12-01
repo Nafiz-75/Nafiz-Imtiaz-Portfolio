@@ -37,7 +37,7 @@ export default function Contact() {
 
         <div className="ct__grid">
           <div className="ct__primary">
-            <p className="t-lede">Hiring a product or UI/UX designer, or planning a website, mobile app, dashboard or design system? From user research and UX audits to high-fidelity UI, prototypes and developer-ready handoff, I'd love to hear what you're building.</p>
+            <p className="t-lede">Hiring a product or UI/UX designer, or planning a website, mobile app, dashboard or design system? From user research and UX audits to high-fidelity UI, live front-end prototypes and developer-ready handoff, I'd love to hear what you're building.</p>
             <div className="ct__mail-row">
               <Magnetic strength={0.22}>
                 <a className="ct__mail" href={`mailto:${person.email}`}>

@@ -49,7 +49,7 @@ export default function Projects() {
       <div className="wrap pj-s__head">
         <p className="kicker t-label"><span className="accent">03</span> Independent projects <span className="kicker__rule" /> {pad(N)} concepts</p>
         <RevealText as="h2" id="pj-title" className="t-h2">Nine concepts, <span className="t-serif accent">one habit:</span> fewer steps.</RevealText>
-        <RevealBlock><p className="t-lede">Retail, food, logistics, wellness, travel and sustainability. The strip plays on its own; hover to pause, drag or swipe to take over, and select the centre cover to see it full size.</p></RevealBlock>
+        <RevealBlock><p className="t-lede">Retail, food, logistics, wellness, travel and sustainability, four of them built and live as React prototypes. The strip plays on its own; hover to pause, drag or swipe to take over, and select the centre cover to see it full size.</p></RevealBlock>
       </div>
 
       <div className="pj-s__stage" ref={nearRef}

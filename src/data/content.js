@@ -45,7 +45,7 @@ export const hero = {
   stages: [
     { id: 'research', label: 'Research', lead: 'I research', rest: 'how people use products and design clearer ways through them.' },
     { id: 'interface', label: 'Interface', lead: 'I design', rest: 'interfaces that remove steps, from first search to confirmation.' },
-    { id: 'product', label: 'Product', lead: 'I ship', rest: 'booking products end to end, from Figma files to live code.' },
+    { id: 'product', label: 'Product', lead: 'I ship', rest: 'products end to end, from Figma files to live React prototypes.' },
   ],
 }
 
@@ -309,7 +309,7 @@ export const experience = [
 ]
 
 export const competencies = [
-  'UX Research & User Flows', 'UX Strategy', 'Wireframing & High-Fidelity UI', 'Interactive Prototyping',
+  'UX Research & User Flows', 'UX Strategy', 'Wireframing & High-Fidelity UI', 'Interactive Prototyping', 'Front-end Prototyping (React)',
   'Design Systems', 'Information Architecture', 'Usability Evaluation', 'Conversion-Focused UX',
   'Mobile-First & Responsive', 'Accessibility', 'UX Case Studies', 'Developer Handoff',
 ]
