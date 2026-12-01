@@ -1,4 +1,4 @@
-.cs { position: relative; overflow: clip; }
+.cs { position: relative; overflow: clip; padding-bottom: 0; }
 .cs__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);

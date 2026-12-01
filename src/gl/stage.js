@@ -7,7 +7,6 @@ import {
  * "I look closer." — the hero projection room, one full-screen fragment shader.
  *  · A projector beam (with drifting dust) is thrown from the lens at the bottom-left.
  *  · The portrait is a real alpha cutout, shown in its true colours.
- *  · A grainy, desaturated echo of the portrait drifts behind it (a double exposure).
  *  · The pointer carries a lens: inside it the photo is magnified with a chromatic split.
  *  · uIntro runs the projector "warming up": flicker, then a dissolve into the image.
  */
@@ -84,16 +83,6 @@ const frag = /* glsl */ `
     // hot core at the lens
     float core = exp(-dist / (22.0 * uDpr));
     col += orange * (beam * 0.75 + core * 1.3) * on;
-
-    // --- Ghost echo (double exposure) ---------------------------------------
-    float drift = sin(t * 0.35) * 0.012;
-    vec2 gOff = vec2(uRect.z * (0.27 + drift), uRect.w * 0.01);
-    vec2 guv = (p - gOff - uRect.xy) / uRect.zw;
-    guv = (guv - vec2(0.5, 0.0)) / 1.03 + vec2(0.5, 0.0);
-    vec4 g = portrait(guv);
-    float gl = dot(g.rgb, vec3(0.299, 0.587, 0.114));
-    float gGrain = smoothstep(0.35, 0.75, fbm(guv * 38.0 + t * 0.4) + hash(p + t) * 0.35);
-    col = mix(col, vec3(0.20, 0.155, 0.13) * (0.4 + gl * 1.6), g.a * gGrain * 0.42 * warm);
 
     // --- Portrait with the lens ---------------------------------------------
     vec2 uv = (p - uRect.xy) / uRect.zw;

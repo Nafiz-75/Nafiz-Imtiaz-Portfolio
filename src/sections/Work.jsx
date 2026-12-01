@@ -133,7 +133,7 @@ export default function Work() {
               <button className="pj-s__arrow" onClick={() => setActive((active - 1 + N) % N)} aria-label="Previous product"><Icon name="left" size={18} /></button>
               <span className="t-label"><b className="accent">{pad(active)}</b> / {pad(N - 1)}</span>
               <button className="pj-s__arrow" onClick={() => setActive((active + 1) % N)} aria-label="Next product"><Icon name="right" size={18} /></button>
-              <button className="link-pill" onClick={() => setOpen(active)}><Icon name="plus" /> View full size</button>
+              <button className="link-pill" onClick={() => setOpen(active)}><Icon name="plus" /><span className="roll"><span>View full size</span><span aria-hidden="true">View full size</span></span></button>
             </div>
           </div>
 

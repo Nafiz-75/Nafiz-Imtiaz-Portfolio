@@ -1,10 +1,10 @@
 import Icon, { linkIcon } from './Icon'
 
-export default function LinkPill({ link, cursor = 'Open' }) {
+export default function LinkPill({ link }) {
   return (
-    <a className={`link-pill link-pill--${link.kind}`} href={link.href} target="_blank" rel="noopener noreferrer" data-cursor={cursor}>
+    <a className={`link-pill link-pill--${link.kind}`} href={link.href} target="_blank" rel="noopener noreferrer">
       <Icon name={linkIcon(link.kind)} />
-      <span>{link.label}</span>
+      <span className="roll"><span>{link.label}</span><span aria-hidden="true">{link.label}</span></span>
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )

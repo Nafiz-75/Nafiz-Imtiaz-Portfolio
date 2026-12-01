@@ -78,7 +78,7 @@ export default function Projects() {
         <div className="pj-s__actions">
           <button className="pj-s__arrow" onClick={() => step(-1)} aria-label="Previous project"><Icon name="left" size={18} /></button>
           <button className="pj-s__arrow" onClick={() => step(1)} aria-label="Next project"><Icon name="right" size={18} /></button>
-          <button className="link-pill link-pill--case" onClick={() => setOpen(active)}><Icon name="plus" /> View project</button>
+          <button className="link-pill link-pill--case" onClick={() => setOpen(active)}><Icon name="plus" /><span className="roll"><span>View project</span><span aria-hidden="true">View project</span></span></button>
         </div>
       </div>
 

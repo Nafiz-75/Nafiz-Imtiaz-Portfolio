@@ -40,7 +40,7 @@ export default function Contact() {
             <p className="t-lede">Hiring a product or UI/UX designer, or planning a website, mobile app, dashboard or design system? From user research and UX audits to high-fidelity UI, prototypes and developer-ready handoff, I'd love to hear what you're building.</p>
             <div className="ct__mail-row">
               <Magnetic strength={0.22}>
-                <a className="ct__mail" href={`mailto:${person.email}`} data-cursor="Write">
+                <a className="ct__mail" href={`mailto:${person.email}`}>
                   <Icon name="mail" size={22} />{person.email}
                 </a>
               </Magnetic>
@@ -61,12 +61,12 @@ export default function Contact() {
             <div><dt className="t-label">Elsewhere</dt>
               <dd className="ct__socials">
                 {person.socials.map((s) => (
-                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} />{s.label}<Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
+                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} /><span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span><Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
                 ))}
               </dd>
             </div>
             <div><dt className="t-label">Résumé</dt>
-              <dd><a className="link-pill link-pill--case" href={import.meta.env.BASE_URL + person.resume} download><Icon name="file" />Download PDF</a></dd>
+              <dd><a className="link-pill link-pill--case" href={import.meta.env.BASE_URL + person.resume} download><Icon name="file" /><span className="roll"><span>Download PDF</span><span aria-hidden="true">Download PDF</span></span></a></dd>
             </div>
           </dl>
         </div>

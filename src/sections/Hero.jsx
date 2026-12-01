@@ -104,8 +104,9 @@ export default function Hero() {
           <h1 id="hero-title" className="hero__title t-display">{hero.headline}</h1>
           <p className="hero__role"><Decrypt text={hero.role} play={introDone} speed={30} /></p>
           <Magnetic strength={0.25}>
-            <a className="hero__cta" href="#work" onClick={(e) => { e.preventDefault(); scrollToTarget('#work') }} data-cursor="Scroll">
-              Explore my work <Icon name="arrow" size={18} />
+            <a className="hero__cta" href="#work" onClick={(e) => { e.preventDefault(); scrollToTarget('#work') }}>
+              <span className="roll"><span>Explore my work</span><span aria-hidden="true">Explore my work</span></span>
+              <span className="hero__cta-icon" aria-hidden="true"><Icon name="arrow" size={18} /></span>
             </a>
           </Magnetic>
         </div>

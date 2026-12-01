@@ -122,21 +122,36 @@ h1, h2, h3, h4 { font-weight: inherit; font-size: inherit; line-height: inherit;
 .btn:hover .btn__icon { transform: rotate(-45deg); }
 .btn--ghost { --btn-bg: transparent; --btn-fg: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
 
+/* Label roll shared by buttons and links: the word slides up and is replaced by itself. */
+.roll { display: inline-block; overflow: hidden; height: 1.3em; line-height: 1.3; vertical-align: middle; }
+.roll > span { display: block; transition: transform 0.55s var(--ease-out); }
+a:hover > .roll > span, button:hover > .roll > span, a:focus-visible > .roll > span { transform: translateY(-100%); }
+
+/* Secondary: quiet glass outline, orange icon */
 .link-pill {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  min-height: 44px; padding: 0 1.05rem 0 0.95rem;
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  min-height: 46px; padding: 0 1.15rem 0 1rem;
   border-radius: var(--radius-pill);
-  font-size: 0.9rem; font-weight: 550;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+  font-size: 0.92rem; font-weight: 550; letter-spacing: -0.005em;
+  background: rgb(242 237 230 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(242 237 230 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  transition: background 0.3s, box-shadow 0.3s, transform 0.3s var(--ease-out);
   touch-action: manipulation;
 }
-.link-pill:hover { background: var(--ink); color: var(--bg); box-shadow: inset 0 0 0 1px var(--ink); }
-.link-pill--case { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
-.link-pill--case:hover { background: var(--ink); color: var(--bg); }
-.link-pill svg { width: 14px; height: 14px; flex: none; }
-.link-pill--social svg:first-child { width: 18px; height: 18px; }
+.link-pill svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
+.link-pill:hover { background: rgb(242 237 230 / 0.09); box-shadow: inset 0 0 0 1px rgb(242 237 230 / 0.34), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.link-pill:active { transform: scale(0.97); }
+/* Primary: warm gradient, white icon */
+.link-pill--case {
+  color: #fff;
+  background: linear-gradient(180deg, #f6693c 0%, #e24d20 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.15), 0 8px 22px -12px rgb(240 89 43 / 0.7);
+}
+.link-pill--case svg { color: #fff; }
+.link-pill--case:hover { background: linear-gradient(180deg, #ff7446 0%, #e95427 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.15), 0 12px 30px -12px rgb(240 89 43 / 0.9); }
+.link-pill--social svg:first-child { width: 18px; height: 18px; color: var(--ink); transition: color 0.3s; }
 .link-pill--social:hover svg:first-child { color: var(--accent); }
+.link-pill--social svg:last-of-type { color: var(--ink-3); }
 
 .u-link {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;

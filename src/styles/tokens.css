@@ -29,7 +29,7 @@
   --space-8: 4rem;
   --space-9: 6rem;
   --space-10: 8rem;
-  --section-y: clamp(6rem, 4rem + 8vw, 12rem);
+  --section-y: clamp(4.5rem, 3rem + 5vw, 8rem);
 
   /* Layout */
   --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);

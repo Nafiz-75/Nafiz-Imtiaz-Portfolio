@@ -96,9 +96,9 @@ export default function MenuOverlay() {
                 <a className="u-link" href={person.phoneHref}>{person.phone}</a>
                 <ul className="menu__socials">
                   {person.socials.map((s) => (
-                    <li key={s.label}><a className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} />{s.label}<Icon name="arrow" /></a></li>
+                    <li key={s.label}><a className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} /><span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span><Icon name="arrow" /></a></li>
                   ))}
-                  <li><a className="link-pill link-pill--case" href={import.meta.env.BASE_URL + person.resume} download>Résumé<Icon name="file" /></a></li>
+                  <li><a className="link-pill link-pill--case" href={import.meta.env.BASE_URL + person.resume} download><Icon name="file" /><span className="roll"><span>Résumé</span><span aria-hidden="true">Résumé</span></span></a></li>
                 </ul>
               </div>
             </motion.aside>
