@@ -197,7 +197,7 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
       if (auto > autoplay && idle > autoplay) { auto = 0; const keep = idle; api.step(1); idle = keep }
     } else auto = 0
     const prev = current
-    current += (target - current) * (reduced ? 1 : 1 - Math.pow(dragging ? 0.0001 : 0.004, dt))
+    current += (target - current) * (reduced ? 1 : 1 - Math.pow(dragging ? 0.0001 : 0.0022, dt))
     vel += ((current - prev) / Math.max(dt, 0.001) - vel) * 0.2
     const speed = Math.min(Math.abs(vel), 6)
 

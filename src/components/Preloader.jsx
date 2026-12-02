@@ -5,11 +5,12 @@ import { setStore } from '../lib/store'
 import './preloader.css'
 
 const CRITICAL = ['portrait', 'obaknil-engine']
+const BANDS = ['g700', 'g500', 'g300', 'g100'] // trail behind the 900 base as it lifts
 
 /**
- * Opening sequence: a film-leader countdown. Each number's sweep is driven by real
- * loading progress (fonts + first-fold imagery), with a short floor so it reads.
- * It ends with the projector's light flash, which hands over to the hero beam.
+ * Smooth loader: an eased counter and progress line driven by real loading progress
+ * (fonts + first-fold imagery). It exits as a palette stack: the forest-900 sheet
+ * lifts away and the 700 → 100 bands follow it up, each with a rounded edge.
  */
 export default function Preloader() {
   const root = useRef(null)
@@ -17,7 +18,7 @@ export default function Preloader() {
   useEffect(() => {
     const el = root.current
     const q = (s) => el.querySelector(s)
-    const num = q('.pl__num'), pct = q('.pl__pct'), sweep = q('.pl__sweep')
+    const num = q('.pl__num'), bar = q('.pl__bar i')
     const reduce = prefersReducedMotion()
     const repeat = sessionStorage.getItem('ni-visited') === '1'
     sessionStorage.setItem('ni-visited', '1')
@@ -35,27 +36,23 @@ export default function Preloader() {
     const target = { v: 0 }
     tasks.forEach((p) => p.then(() => { done++; target.v = done / tasks.length }))
 
-    const minTime = repeat ? 0.9 : 2.7
+    const minTime = repeat ? 0.8 : 2.2
     const prog = { v: 0 }
     const start = performance.now()
-    let shown = 3
-    gsap.from(q('.pl__frame'), { scale: 0.85, opacity: 0, duration: 0.9, ease: 'expo.out' })
-    gsap.from(el.querySelectorAll('.pl__corner'), { opacity: 0, y: 8, duration: 0.8, stagger: 0.06, delay: 0.2 })
 
+    gsap.from(el.querySelectorAll('.pl__name-c'), { yPercent: 110, duration: 1, stagger: 0.035, ease: 'expo.out', delay: 0.1 })
+    gsap.from(el.querySelectorAll('.pl__meta, .pl__bar, .pl__num-wrap'), { opacity: 0, y: 12, duration: 0.9, stagger: 0.06, ease: 'expo.out', delay: 0.25 })
+
+    const pills = el.querySelectorAll('.pl__pill')
     const tick = () => {
       const t = (performance.now() - start) / 1000
       const cap = Math.min(t / minTime, 1)
-      prog.v += (Math.min(target.v, cap) - prog.v) * 0.1
+      // critically damped follow: never jumps, never stalls at the end
+      prog.v += (Math.min(target.v, cap) - prog.v) * 0.075
       const p = Math.min(prog.v + 0.002, 1)
-      const seg = Math.min(p * 3, 2.999)
-      const n = 3 - Math.floor(seg)
-      sweep.style.setProperty('--a', `${(seg % 1) * 360}deg`)
-      if (n !== shown) {
-        shown = n
-        num.textContent = n
-        gsap.fromTo(num, { scale: 1.25, opacity: 0.2 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'expo.out' })
-      }
-      pct.textContent = String(Math.round(p * 100)).padStart(3, '0')
+      num.textContent = String(Math.round(p * 100)).padStart(3, '0')
+      bar.style.transform = `scaleX(${p})`
+      pills.forEach((pl, i) => pl.classList.toggle('is-on', p >= (i + 1) / (pills.length + 0.5)))
       if (p >= 0.995 && target.v === 1 && cap === 1) { gsap.ticker.remove(tick); exit() }
     }
     gsap.ticker.add(tick)
@@ -63,40 +60,38 @@ export default function Preloader() {
 
     function exit() {
       clearTimeout(bail)
-      sweep.style.setProperty('--a', '360deg')
+      const sheets = [q('.pl__sheet--base'), ...el.querySelectorAll('.pl__band')]
       gsap.timeline({ onComplete: () => el.remove() })
-        .to(q('.pl__frame'), { scale: 1.6, opacity: 0, duration: 0.7, ease: 'expo.in' })
-        .to(el.querySelectorAll('.pl__corner, .pl__strip'), { opacity: 0, duration: 0.4 }, 0)
-        .fromTo(q('.pl__flash'), { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power2.in' }, 0.55)
-        .add(() => setStore({ introDone: true }), 0.7)
-        .to(el, { autoAlpha: 0, duration: 0.9, ease: 'power2.out' }, 0.75)
+        .to(el.querySelectorAll('.pl__content > *'), { y: -30, opacity: 0, duration: 0.55, stagger: 0.04, ease: 'power3.in' })
+        .to(sheets, {
+          yPercent: -100, duration: 1.05, stagger: 0.07, ease: 'expo.inOut',
+          borderBottomLeftRadius: '50% 18vh', borderBottomRightRadius: '50% 18vh',
+        }, 0.35)
+        .add(() => setStore({ introDone: true }), 0.95)
     }
     return () => { gsap.ticker.remove(tick); clearTimeout(bail) }
   }, [])
 
+  const name = 'Nafiz Imtiaz'
   return (
     <div ref={root} className="pl" role="status" aria-live="polite" aria-label="Loading Nafiz Imtiaz portfolio">
-      <span className="pl__strip pl__strip--l" aria-hidden="true" />
-      <span className="pl__strip pl__strip--r" aria-hidden="true" />
-      <span className="pl__grain" aria-hidden="true" />
-      <span className="pl__scratch" aria-hidden="true" />
-
-      <div className="pl__frame" aria-hidden="true">
-        <span className="pl__sweep" />
-        <svg viewBox="0 0 200 200" className="pl__rings">
-          <circle cx="100" cy="100" r="96" />
-          <circle cx="100" cy="100" r="78" />
-          <line x1="100" y1="0" x2="100" y2="200" />
-          <line x1="0" y1="100" x2="200" y2="100" />
-        </svg>
-        <span className="pl__num">3</span>
+      {BANDS.map((b, i) => <span key={b} className="pl__band" style={{ background: `var(--${b})`, zIndex: BANDS.length - i }} aria-hidden="true" />)}
+      <div className="pl__sheet pl__sheet--base">
+        <div className="pl__content">
+          <p className="pl__meta pl__meta--tl">Portfolio · 2026</p>
+          <p className="pl__meta pl__meta--tr">UI/UX Designer · Dhaka</p>
+          <p className="pl__name" aria-hidden="true">
+            {[...name].map((c, i) => <span className="pl__name-m" key={i}><span className="pl__name-c">{c === ' ' ? ' ' : c}</span></span>)}
+          </p>
+          <div className="pl__pills" aria-hidden="true">
+            {['g900', 'g700', 'g500', 'g300', 'g100', 'g50'].map((g) => <i key={g} className="pl__pill" style={{ '--c': `var(--${g})` }} />)}
+          </div>
+          <div className="pl__foot">
+            <span className="pl__num-wrap"><span className="pl__num">000</span><small>%</small></span>
+            <span className="pl__bar" aria-hidden="true"><i /></span>
+          </div>
+        </div>
       </div>
-
-      <p className="pl__corner pl__corner--tl">Nafiz Imtiaz</p>
-      <p className="pl__corner pl__corner--tr">Reel · 2026</p>
-      <p className="pl__corner pl__corner--bl">Loading <span className="pl__pct">000</span>%</p>
-      <p className="pl__corner pl__corner--br">UI/UX · Dhaka</p>
-      <span className="pl__flash" aria-hidden="true" />
     </div>
   )
 }

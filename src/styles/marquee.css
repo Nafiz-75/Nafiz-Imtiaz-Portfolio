@@ -4,6 +4,6 @@
   display: inline-flex; align-items: center; gap: 2.2rem; padding-right: 2.2rem; white-space: nowrap;
   font-family: var(--font-display); font-size: var(--step-4); font-weight: 560; letter-spacing: -0.035em; line-height: 1.1;
 }
-.vm__item:nth-child(even) { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--ink-2); letter-spacing: -0.01em; }
+.vm__item:nth-child(even) { font-weight: 300; color: var(--ink-3); }
 .vm__sep { color: var(--accent); font-size: 0.5em; }
 @media (prefers-reduced-motion: reduce) { .vm__track { flex-wrap: wrap; width: auto; } .vm__track > :nth-child(n + 13) { display: none; } }

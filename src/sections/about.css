@@ -1,4 +1,15 @@
-.ab { padding-bottom: 0; }
+.ab { padding-bottom: 0; position: relative; overflow: clip; isolation: isolate; }
+.ab > .wrap { position: relative; z-index: 1; }
+.ab__depth { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ab__bgword {
+  position: absolute; top: clamp(4rem, 8vw, 7rem); left: 0; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; line-height: 1;
+  font-size: clamp(7rem, 4rem + 14vw, 20rem);
+  color: transparent; -webkit-text-stroke: 1px rgb(127 166 106 / 0.18);
+}
+.ab__orb { position: absolute; border-radius: 50%; filter: blur(60px); }
+.ab__orb--a { width: 38vw; aspect-ratio: 1; right: -8vw; top: 10%; background: rgb(79 121 66 / 0.28); }
+.ab__orb--b { width: 26vw; aspect-ratio: 1; left: -6vw; top: 55%; background: rgb(45 74 50 / 0.7); }
 .ab__top {
   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: end; column-gap: clamp(2rem, 5vw, 5rem); margin-top: var(--space-6);
@@ -8,16 +19,16 @@
   font-size: clamp(1.6rem, 0.9rem + 2.1vw, 3.1rem); font-weight: 550; letter-spacing: -0.045em; line-height: 1.08;
   max-width: 26ch; text-wrap: pretty;
 }
-.ab__portrait { position: relative; margin: 0; justify-self: end; width: min(100%, 470px); }
+.ab__portrait { position: relative; margin: 0; justify-self: end; width: min(100%, 470px); will-change: transform; }
 .ab__portrait img {
   position: relative; z-index: 1; width: 100%; height: auto; display: block;
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-  filter: drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+  filter: drop-shadow(0 30px 60px rgb(10 20 12 / 0.45));
 }
 .ab__halo {
   position: absolute; inset: 12% -8% 18% 4%; border-radius: 50%;
-  background: radial-gradient(circle at 45% 40%, rgb(240 89 43 / 0.28), rgb(240 89 43 / 0.06) 45%, transparent 70%);
+  background: radial-gradient(circle at 45% 40%, rgb(185 212 163 / 0.3), rgb(127 166 106 / 0.08) 45%, transparent 70%);
   filter: blur(10px);
 }
 .ab__cap { position: absolute; left: 0; bottom: 6%; z-index: 2; color: var(--ink-2); writing-mode: vertical-rl; transform: rotate(180deg) translateX(1.6rem); }

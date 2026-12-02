@@ -35,6 +35,20 @@ export default function App() {
     return () => { triggers.forEach((t) => t.kill()); window.removeEventListener('load', refresh) }
   }, [])
 
+  // Squash & stretch: a CTA released after a press springs back with a bounce.
+  useEffect(() => {
+    const SEL = '.squash, .hero__cta, .ct__mail, .link-pill--case'
+    const up = (e) => {
+      const el = e.target.closest?.(SEL)
+      if (!el) return
+      el.classList.remove('is-released'); void el.offsetWidth; el.classList.add('is-released')
+    }
+    const end = (e) => { if (e.animationName === 'squash-release') e.target.classList.remove('is-released') }
+    document.addEventListener('pointerup', up)
+    document.addEventListener('animationend', end)
+    return () => { document.removeEventListener('pointerup', up); document.removeEventListener('animationend', end) }
+  }, [])
+
   return (
     <>
       <a className="skip-link" href="#work">Skip to work</a>

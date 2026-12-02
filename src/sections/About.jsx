@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { gsap, useGSAP, prefersReducedMotion, BEZIER } from '../lib/motion'
+import { gsap, useGSAP, prefersReducedMotion, isFinePointer, BEZIER } from '../lib/motion'
 import { person, stats, experience, education, publications, certifications, languages, competencies, tools } from '../data/content'
 import { RevealBlock } from '../components/Reveal'
 import Counter from '../components/Counter'
@@ -27,11 +27,40 @@ export default function About() {
       scrollTrigger: { trigger: fig, start: 'top 75%', once: true },
     })
     gsap.fromTo(fig.querySelector('.ab__halo'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: fig, start: 'top 75%', once: true } })
-    gsap.to(fig, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'center top', scrub: true } })
+    // ---- Parallax: every layer moves at its own depth --------------------------
+    const sc = (trigger) => ({ trigger, start: 'top bottom', end: 'bottom top', scrub: true })
+    const top = root.current.querySelector('.ab__top')
+    gsap.fromTo(root.current.querySelector('.ab__bgword'), { xPercent: 8 }, { xPercent: -22, ease: 'none', scrollTrigger: sc(root.current) })
+    gsap.fromTo(fig, { yPercent: 14 }, { yPercent: -14, ease: 'none', scrollTrigger: sc(top) })
+    gsap.fromTo(root.current.querySelector('.ab__statement'), { yPercent: 18 }, { yPercent: -10, ease: 'none', scrollTrigger: sc(top) })
+    gsap.fromTo(fig.querySelector('.ab__cap'), { y: 60 }, { y: -60, ease: 'none', scrollTrigger: sc(top) })
+    gsap.fromTo(root.current.querySelector('.ab__orb--a'), { yPercent: 60 }, { yPercent: -80, ease: 'none', scrollTrigger: sc(root.current) })
+    gsap.fromTo(root.current.querySelector('.ab__orb--b'), { yPercent: -40 }, { yPercent: 90, ease: 'none', scrollTrigger: sc(root.current) })
+    gsap.fromTo(root.current.querySelector('.ab__side'), { y: 70 }, { y: -30, ease: 'none', scrollTrigger: sc(root.current.querySelector('.ab__grid')) })
+
+    // Pointer depth: the portrait leans toward the cursor, the halo away from it.
+    if (!isFinePointer()) return
+    const img = fig.querySelector('img'), halo = fig.querySelector('.ab__halo')
+    const ix = gsap.quickTo(img, 'x', { duration: 1, ease: 'power3.out' }), iy = gsap.quickTo(img, 'y', { duration: 1, ease: 'power3.out' })
+    const hx = gsap.quickTo(halo, 'x', { duration: 1.4, ease: 'power3.out' }), hy = gsap.quickTo(halo, 'y', { duration: 1.4, ease: 'power3.out' })
+    const move = (e) => {
+      const r = top.getBoundingClientRect()
+      const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5
+      ix(nx * 22); iy(ny * 14); hx(-nx * 46); hy(-ny * 30)
+    }
+    const leave = () => { ix(0); iy(0); hx(0); hy(0) }
+    top.addEventListener('pointermove', move)
+    top.addEventListener('pointerleave', leave)
+    return () => { top.removeEventListener('pointermove', move); top.removeEventListener('pointerleave', leave) }
   }, { scope: root })
 
   return (
     <section ref={root} id="about" className="section ab surface-charcoal" aria-labelledby="ab-title">
+      <div className="ab__depth" aria-hidden="true">
+        <span className="ab__bgword">About me · About me</span>
+        <span className="ab__orb ab__orb--a" />
+        <span className="ab__orb ab__orb--b" />
+      </div>
       <div className="wrap">
         <p className="kicker t-label"><span className="accent">04</span> About <span className="kicker__rule" /> {person.location}</p>
         <h2 id="ab-title" className="sr-only">About {person.fullName}</h2>

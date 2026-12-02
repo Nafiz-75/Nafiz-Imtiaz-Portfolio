@@ -7,7 +7,7 @@ import { projects } from '../data/content'
 import { RevealText, RevealBlock } from '../components/Reveal'
 import Icon from '../components/Icon'
 import Img from '../components/Img'
-import ProjectSheet from './ProjectSheet'
+import ProjectSheet, { originOf } from './ProjectSheet'
 import './projects.css'
 
 const N = projects.length
@@ -17,7 +17,8 @@ export default function Projects() {
   const canvas = useRef(null)
   const arc = useRef(null)
   const [active, setActive] = useState(0)
-  const [open, setOpen] = useState(null)
+  const [open, setOpen] = useState(null) // { i, origin }
+  const lastPt = useRef(null)
   const [failed, setFailed] = useState(false)
   const [nearRef, near] = useNear('90%')
 
@@ -33,7 +34,8 @@ export default function Projects() {
         }), {
           reduced: prefersReducedMotion(),
           onActive: setActive,
-          onSelect: setOpen,
+          autoplay: 2.6,
+          onSelect: (i) => setOpen({ i, origin: lastPt.current }),
         })
       } catch { setFailed(true) }
     })
@@ -49,15 +51,15 @@ export default function Projects() {
       <div className="wrap pj-s__head">
         <p className="kicker t-label"><span className="accent">03</span> Independent projects <span className="kicker__rule" /> {pad(N)} concepts</p>
         <RevealText as="h2" id="pj-title" className="t-h2">Nine concepts, <span className="t-serif accent">one habit:</span> fewer steps.</RevealText>
-        <RevealBlock><p className="t-lede">Retail, food, logistics, wellness, travel and sustainability, four of them built and live as React prototypes. The strip plays on its own; hover to pause, drag or swipe to take over, and select the centre cover to see it full size.</p></RevealBlock>
+        <RevealBlock><p className="t-lede">Retail, food, logistics, wellness, travel and sustainability, four of them built and live as React prototypes. The strip plays on its own; hover to pause, drag or swipe to take over, and click the centre cover to open it.</p></RevealBlock>
       </div>
 
-      <div className="pj-s__stage" ref={nearRef}
+      <div className="pj-s__stage" ref={nearRef} onPointerDownCapture={(e) => { lastPt.current = { x: e.clientX, y: e.clientY } }}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1) } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) } }}>
         {!failed ? (
           <canvas ref={canvas} className="pj-s__canvas" data-cursor="Drag" aria-hidden="true" />
         ) : (
-          <button className="pj-s__fallback" onClick={() => setOpen(active)}>
+          <button className="pj-s__fallback" onClick={(e) => setOpen({ i: active, origin: originOf(e) })}>
             <Img slug={p.image} alt={`${p.title} cover`} fit="contain" sizes="80vw" />
           </button>
         )}
@@ -78,7 +80,7 @@ export default function Projects() {
         <div className="pj-s__actions">
           <button className="pj-s__arrow" onClick={() => step(-1)} aria-label="Previous project"><Icon name="left" size={18} /></button>
           <button className="pj-s__arrow" onClick={() => step(1)} aria-label="Next project"><Icon name="right" size={18} /></button>
-          <button className="link-pill link-pill--case" onClick={() => setOpen(active)}><Icon name="plus" /><span className="roll"><span>View project</span><span aria-hidden="true">View project</span></span></button>
+          <button className="link-pill link-pill--case" onClick={(e) => setOpen({ i: active, origin: originOf(e) })}><Icon name="plus" /><span className="roll"><span>View project</span><span aria-hidden="true">View project</span></span></button>
         </div>
       </div>
 
@@ -94,7 +96,7 @@ export default function Projects() {
         </ol>
       </div>
 
-      <ProjectSheet project={open != null ? projects[open] : null} onClose={() => setOpen(null)} />
+      <ProjectSheet project={open ? projects[open.i] : null} origin={open?.origin} onClose={() => setOpen(null)} />
     </section>
   )
 }

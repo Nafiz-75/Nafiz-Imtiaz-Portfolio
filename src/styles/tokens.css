@@ -3,10 +3,12 @@
    ========================================================================== */
 :root {
   /* Type families */
-  --font-display: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
-  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+  /* SF Pro: Apple's system face. Apple devices render the real SF Pro Display/Text;
+     everywhere else falls back to Inter, the closest open metric match. */
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'SF Pro', 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-serif: var(--font-display);
+  --font-sans: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'SF Pro', 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, 'Geist Mono Variable', Menlo, monospace;
 
   /* Fluid type scale (min @ 375px → max @ 1600px) */
   --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
@@ -62,29 +64,38 @@
 }
 
 
-/* ---------- One theme: deep charcoal, bone text, projector orange ---------- */
+/* ---------- One theme: Forest Green palette (900 → 50) ----------
+   900 #1B2E1F · 700 #2D4A32 · 500 #4F7942 · 300 #7FA66A · 100 #B9D4A3 · 50 #EEF5E6
+   Every colour on the site is one of these six, or one of them at an opacity. */
 :root {
   color-scheme: dark;
-  --bg: #0e0d0c;
-  --charcoal: #171615;
-  --bg-elev: #1c1b1a;
-  --bg-sunk: #080707;
-  --ink: #f2ede6;
-  --ink-2: #bdb6ad;
-  --ink-3: #8e877f;
-  --line: rgb(242 237 230 / 0.1);
-  --line-strong: rgb(242 237 230 / 0.22);
-  --accent: #f0592b;
-  --accent-ink: #170704;
-  --accent-soft: rgb(240 89 43 / 0.13);
-  --live: #5fd58f;
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
-  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 50px 100px -30px rgb(0 0 0 / 0.9);
-  --frame: #242220;
-  --scrim: rgb(14 13 12 / 0.84);
-  --gl-bg: 14, 13, 12;
-  --gl-accent: 240, 89, 43;
+  --g900: #1b2e1f;
+  --g700: #2d4a32;
+  --g500: #4f7942;
+  --g300: #7fa66a;
+  --g100: #b9d4a3;
+  --g50: #eef5e6;
+
+  --bg: var(--g900);
+  --charcoal: color-mix(in srgb, var(--g700) 42%, var(--g900));
+  --bg-elev: color-mix(in srgb, var(--g700) 70%, var(--g900));
+  --bg-sunk: color-mix(in srgb, var(--g900) 80%, #000);
+  --ink: var(--g50);
+  --ink-2: rgb(238 245 230 / 0.74);
+  --ink-3: rgb(238 245 230 / 0.52);
+  --line: rgb(238 245 230 / 0.1);
+  --line-strong: rgb(238 245 230 / 0.22);
+  --accent: var(--g300);
+  --accent-hi: var(--g100);
+  --accent-ink: var(--g900);
+  --accent-soft: rgb(127 166 106 / 0.14);
+  --live: var(--g100);
+  --shadow-1: 0 1px 2px rgb(10 20 12 / 0.4), 0 8px 24px -12px rgb(10 20 12 / 0.6);
+  --shadow-2: 0 2px 6px rgb(10 20 12 / 0.4), 0 50px 100px -30px rgb(10 20 12 / 0.9);
+  --frame: var(--g700);
+  --scrim: rgb(27 46 31 / 0.86);
+  --gl-bg: 27, 46, 31;
+  --gl-accent: 127, 166, 106;
 }
 
-/* The hero keeps its own warm-black projection room. */
-.stage-dark { --bg: #0b0807; }
+.stage-dark { --bg: var(--g900); }

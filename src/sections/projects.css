@@ -26,7 +26,7 @@
   display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
   box-shadow: inset 0 0 0 1px var(--line-strong); transition: background 0.3s, color 0.3s, transform 0.3s var(--ease-out);
 }
-.pj-s__arrow:hover { background: var(--accent); color: #fff; box-shadow: none; }
+.pj-s__arrow:hover { background: var(--g100); color: var(--g900); box-shadow: none; transform: scale(1.06); }
 .pj-s__arrow:active { transform: scale(0.92); }
 
 .pj-s__list { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: var(--space-6); }

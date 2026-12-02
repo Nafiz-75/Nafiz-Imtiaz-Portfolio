@@ -11,7 +11,7 @@
 .cs__stage { grid-area: stage; position: relative; }
 .cs__stage::before {
   content: ''; position: absolute; inset: 12% 10% 22%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(ellipse, rgb(242 237 230 / 0.05), transparent 70%); filter: blur(20px);
+  background: radial-gradient(ellipse, rgb(238 245 230 / 0.05), transparent 70%); filter: blur(20px);
 }
 .cs__canvas { display: block; width: 100%; aspect-ratio: 16 / 11; touch-action: pan-y; cursor: grab; }
 .cs__canvas:active { cursor: grabbing; }

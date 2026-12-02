@@ -54,13 +54,13 @@ const frag = /* glsl */ `
     vec2 p = gl_FragCoord.xy;
     float H = uRes.y;
     float t = uTime;
-    vec3 orange = vec3(1.0, 0.40, 0.14);
+    vec3 orange = vec3(0.725, 0.831, 0.639); // palette 100 #B9D4A3
 
-    // --- Room: warm black with a soft glow behind the subject -------------
-    vec3 col = vec3(0.043, 0.031, 0.027);
+    // --- Room: forest 900 with a soft 500 glow behind the subject --------
+    vec3 col = vec3(0.106, 0.180, 0.122);
     vec2 c = uRect.xy + uRect.zw * vec2(0.52, 0.62);
     float glow = exp(-pow(distance(p, c) / (H * 0.55), 2.0));
-    col += vec3(0.16, 0.06, 0.025) * glow * 0.55;
+    col += vec3(0.31, 0.475, 0.259) * glow * 0.22;
 
     // Projector flicker while warming up, then a slow living shimmer.
     float warm = smoothstep(0.0, 0.35, uIntro);
@@ -82,7 +82,7 @@ const frag = /* glsl */ `
     beam += mote * cone * 1.4 * reach;
     // hot core at the lens
     float core = exp(-dist / (22.0 * uDpr));
-    col += orange * (beam * 0.75 + core * 1.3) * on;
+    col += orange * (beam * 0.42 + core * 1.1) * on;
 
     // --- Portrait with the lens ---------------------------------------------
     vec2 uv = (p - uRect.xy) / uRect.zw;
@@ -114,8 +114,8 @@ const frag = /* glsl */ `
 
     // --- Film: vignette, grain, scroll fade ---------------------------------
     vec2 q = vUv - 0.5;
-    col *= 1.0 - dot(q * vec2(0.9, 1.25), q * vec2(0.9, 1.25)) * 0.9;
-    col += (hash(p * 0.5 + fract(t * 7.0)) - 0.5) * 0.045;
+    col *= 1.0 - dot(q * vec2(0.9, 1.25), q * vec2(0.9, 1.25)) * 0.6;
+    col += (hash(p * 0.5 + fract(t * 7.0)) - 0.5) * 0.03;
     col *= 1.0 - uScroll * 0.55;
     gl_FragColor = vec4(max(col, 0.0), 1.0);
   }
