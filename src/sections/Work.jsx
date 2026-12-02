@@ -81,7 +81,7 @@ export default function Work() {
           <dl className="ws__facts">
             <div><dt>Products</dt><dd>{N}</dd></div>
             <div><dt>Live</dt><dd>{obaknil.products.filter((x) => x.status === 'Live').length}</dd></div>
-            <div><dt>In Figma</dt><dd>{obaknil.products.filter((x) => x.status === 'Figma').length}</dd></div>
+            <div><dt>Audiences</dt><dd>3</dd></div>
           </dl>
           <p className="t-label">{obaknil.kicker}</p>
         </RevealBlock>

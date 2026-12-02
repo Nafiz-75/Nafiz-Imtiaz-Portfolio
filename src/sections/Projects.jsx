@@ -51,9 +51,9 @@ export default function Projects() {
     <section id="projects" className="section pj-s" aria-labelledby="pj-title">
       <GradientField variant="a" />
       <div className="wrap pj-s__head">
-        <p className="kicker t-label"><span className="accent">03</span> Independent projects <span className="kicker__rule" /> {pad(N)} concepts</p>
-        <RevealText as="h2" id="pj-title" className="t-h2">Nine concepts, <span className="t-serif accent">one habit:</span> fewer steps.</RevealText>
-        <RevealBlock><p className="t-lede">Retail, food, logistics, wellness, travel and sustainability, four of them built and live as React prototypes. The strip plays on its own; hover to pause, drag or swipe to take over, and click the centre cover to open it.</p></RevealBlock>
+        <p className="kicker t-label"><span className="accent">03</span> Independent projects <span className="kicker__rule" /> Selected work</p>
+        <RevealText as="h2" id="pj-title" className="t-h2">Selected concepts, <span className="t-serif accent">one habit:</span> fewer steps.</RevealText>
+        <RevealBlock><p className="t-lede">A selection from a wider body of work across retail, food, logistics, wellness, travel and sustainability, with several built and live as React prototypes. The strip plays on its own; hover to pause, drag or swipe to take over, and click the centre cover to open it.</p></RevealBlock>
       </div>
 
       <div className="pj-s__stage" ref={nearRef} onPointerDownCapture={(e) => { lastPt.current = { x: e.clientX, y: e.clientY } }}
@@ -87,7 +87,7 @@ export default function Projects() {
       </div>
 
       <div className="wrap">
-        <ol className="pj-s__list" aria-label="All independent projects">
+        <ol className="pj-s__list" aria-label="Selected independent projects">
           {projects.map((x, i) => (
             <li key={x.id}>
               <button className={i === active ? 'is-active' : ''} onClick={() => go(i)} aria-current={i === active ? 'true' : undefined}>

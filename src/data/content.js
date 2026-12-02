@@ -26,7 +26,7 @@ export const stats = [
   { value: '~2', unit: 'yrs', label: 'Freelance + full-time' },
   { value: '4', unit: '', label: 'OTA products designed' },
   { value: '4', unit: '', label: 'Published UX case studies' },
-  { value: '9', unit: '', label: 'Independent projects' },
+  { value: '6', unit: '', label: 'Industries designed for' },
 ]
 
 export const sections = [
@@ -83,7 +83,7 @@ export const obaknil = {
       id: 'super',
       image: 'obaknil-super', kind: 'desktop',
       name: 'Super Admin Dashboard',
-      status: 'Figma',
+      status: 'Live',
       tags: ['Figma', 'UI/UX'],
       summary: 'Platform control panel for hotels, users, pricing, promotions and operations.',
       detail: 'Designed data-dense screens with clear hierarchy and role-based navigation.',
@@ -99,7 +99,7 @@ export const obaknil = {
       id: 'hotelier',
       image: 'obaknil-hotelier', kind: 'desktop',
       name: 'Hotelier Admin Dashboard',
-      status: 'Figma',
+      status: 'Live',
       tags: ['Figma', 'UI/UX'],
       summary: 'Property-level dashboard for room availability, rates and bookings.',
       detail: 'Designed fast, low-friction screens for the tasks hoteliers repeat every day.',

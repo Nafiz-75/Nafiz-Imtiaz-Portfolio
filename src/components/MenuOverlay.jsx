@@ -10,7 +10,7 @@ import Icon, { socialIcon } from './Icon'
 const PREVIEW = { top: 'portrait', work: 'obaknil-engine', 'case-studies': 'dominos-case', projects: 'walton' }
 const SUB = {
   top: 'I look closer.', work: 'Obaknil OTA · 4 products', 'case-studies': "Domino's, e-Passport, Homeward, GoZayaan",
-  projects: '9 independent concepts', about: 'Experience, skills, education', contact: 'Email, phone, socials',
+  projects: 'Selected concepts & live prototypes', about: 'Experience, skills, education', contact: 'Email, phone, socials',
 }
 
 export default function MenuOverlay() {
