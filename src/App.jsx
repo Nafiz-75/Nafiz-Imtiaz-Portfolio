@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ScrollTrigger } from './lib/motion'
+import { gsap, ScrollTrigger, prefersReducedMotion } from './lib/motion'
 import { initSmoothScroll } from './lib/smooth'
 import { setStore } from './lib/store'
 import { sections } from './data/content'
@@ -33,6 +33,20 @@ export default function App() {
     window.addEventListener('load', refresh)
     document.fonts?.ready.then(refresh)
     return () => { triggers.forEach((t) => t.kill()); window.removeEventListener('load', refresh) }
+  }, [])
+
+  // 3D chapter entrances: each section's stage swings up out of depth as it scrolls in.
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('.ws__stage, .cs__stage, .pj-s__stage, .ab__toolkit, .ct__grid').forEach((el) => {
+        gsap.fromTo(el,
+          { rotateX: 16, yPercent: 6, z: -120, opacity: 0.25, transformPerspective: 1600, transformOrigin: '50% 100%' },
+          { rotateX: 0, yPercent: 0, z: 0, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 62%', scrub: 0.6 } })
+      })
+    })
+    return () => ctx.revert()
   }, [])
 
   // Squash & stretch: a CTA released after a press springs back with a bounce.

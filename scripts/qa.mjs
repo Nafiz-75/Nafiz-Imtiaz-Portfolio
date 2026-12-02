@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 const [url = 'http://localhost:4319/', out = '.shots', W = '1440', theme = 'dark'] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const w = Number(W), h = w < 700 ? 844 : 900
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700 })
 await ctx.addInitScript((t) => localStorage.setItem('ni-theme', t), theme)
 const page = await ctx.newPage()

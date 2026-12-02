@@ -9,6 +9,7 @@ import Icon from '../components/Icon'
 import Img from '../components/Img'
 import ProjectSheet, { originOf } from './ProjectSheet'
 import './projects.css'
+import GradientField from '../components/GradientField'
 
 const N = projects.length
 const pad = (n) => String(n).padStart(2, '0')
@@ -48,6 +49,7 @@ export default function Projects() {
 
   return (
     <section id="projects" className="section pj-s" aria-labelledby="pj-title">
+      <GradientField variant="a" />
       <div className="wrap pj-s__head">
         <p className="kicker t-label"><span className="accent">03</span> Independent projects <span className="kicker__rule" /> {pad(N)} concepts</p>
         <RevealText as="h2" id="pj-title" className="t-h2">Nine concepts, <span className="t-serif accent">one habit:</span> fewer steps.</RevealText>

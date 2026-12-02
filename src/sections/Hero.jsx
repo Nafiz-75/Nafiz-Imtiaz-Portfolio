@@ -36,7 +36,7 @@ export default function Hero() {
           getLayout: (W, H) => {
             const mobile = W < 760
             const portraitH = mobile ? H * 0.6 : Math.min(H * 0.93, W * 0.62 / im.ratio)
-            const portraitX = mobile ? W * 0.56 : W * 0.5
+            const portraitX = W * 0.5
             const lr = lensRef.current?.getBoundingClientRect()
             const cr = canvas.current.getBoundingClientRect()
             const lens = lr && lr.width ? { x: lr.left - cr.left + lr.width / 2, y: lr.top - cr.top + lr.height / 2 } : { x: -10, y: H * 0.72 }

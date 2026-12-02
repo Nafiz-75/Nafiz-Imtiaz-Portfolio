@@ -9,6 +9,7 @@ import { RevealText } from '../components/Reveal'
 import Counter from '../components/Counter'
 import Img from '../components/Img'
 import Icon from '../components/Icon'
+import GradientField from '../components/GradientField'
 import './projects.css'
 import './cases.css'
 
@@ -23,6 +24,13 @@ function Facts({ c }) {
         {c.metrics.slice(0, 3).map((m) => (
           <div key={m.label}>
             <dt className="t-label">{m.label}</dt>
+            {m.from != null && (
+              <span className="bar3d" aria-hidden="true" style={{ '--a': 1, '--b': Math.max(m.to / m.from, 0.06) }}>
+                <i className="bar3d__p bar3d__p--before"><b /></i>
+                <i className="bar3d__p bar3d__p--after"><b /></i>
+                <small>−{Math.round((1 - m.to / m.from) * 100)}%</small>
+              </span>
+            )}
             <dd>
               {m.from != null && <><s>{m.from}{m.unit}</s><span className="cs__arrow" aria-label="reduced to">→</span></>}
               <Counter from={m.from ?? 0} to={m.to} decimals={dec(m.to)} />{m.unit}
@@ -85,6 +93,7 @@ export default function CaseStudies() {
 
   return (
     <section id="case-studies" className="section cs" aria-labelledby="cs-title">
+      <GradientField variant="a" />
       <div className="wrap cs__grid">
         <div className="cs__head">
           <p className="kicker t-label"><span className="accent">02</span> Case studies <span className="kicker__rule" /> Behance</p>

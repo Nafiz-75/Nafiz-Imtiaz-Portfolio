@@ -1,12 +1,16 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { gsap, useGSAP, prefersReducedMotion, isFinePointer, BEZIER } from '../lib/motion'
+import Logo3D, { hasLogo } from '../components/Logo3D'
 import { person, stats, experience, education, publications, certifications, languages, competencies, tools } from '../data/content'
 import { RevealBlock } from '../components/Reveal'
 import Counter from '../components/Counter'
 import VelocityMarquee from '../components/VelocityMarquee'
 import Icon from '../components/Icon'
+import GradientField from '../components/GradientField'
 import './about.css'
+
+const toolNames = tools.flatMap((t) => t.items).map((t) => t.split(':')[0])
 
 export default function About() {
   const root = useRef(null)
@@ -56,6 +60,7 @@ export default function About() {
 
   return (
     <section ref={root} id="about" className="section ab surface-charcoal" aria-labelledby="ab-title">
+      <GradientField variant="b" />
       <div className="ab__depth" aria-hidden="true">
         <span className="ab__bgword">About me · About me</span>
         <span className="ab__orb ab__orb--a" />
@@ -132,7 +137,8 @@ export default function About() {
             </div>
             <div>
               <h3 className="t-label ab__h">Tools</h3>
-              <p className="ab__tools">{tools.flatMap((t) => t.items).slice(0, 12).map((t) => <span className="chip" key={t}>{t.split(':')[0]}</span>)}</p>
+              <ul className="ab__toolkit">{toolNames.filter(hasLogo).map((t, i) => <li key={t} className="tool" style={{ '--i': i }}><Logo3D name={t} size={30} /><span>{t.split(' (')[0]}</span></li>)}</ul>
+              <p className="ab__tools">{toolNames.filter((t) => !hasLogo(t)).slice(0, 8).map((t) => <span className="chip" key={t}>{t}</span>)}</p>
             </div>
           </RevealBlock>
         </div>

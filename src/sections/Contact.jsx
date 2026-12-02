@@ -5,7 +5,9 @@ import { useDhakaTime } from '../lib/hooks'
 import { scrollToTarget } from '../lib/smooth'
 import { person } from '../data/content'
 import Magnetic from '../components/Magnetic'
-import Icon, { socialIcon } from '../components/Icon'
+import Icon from '../components/Icon'
+import Logo3D from '../components/Logo3D'
+import GradientField from '../components/GradientField'
 import './contact.css'
 
 export default function Contact() {
@@ -28,6 +30,7 @@ export default function Contact() {
 
   return (
     <section ref={root} id="contact" className="section ct" aria-labelledby="ct-title">
+      <GradientField variant="c" />
       <div className="wrap">
         <p className="kicker t-label"><span className="accent">05</span> Contact <span className="kicker__rule" /> Open to opportunities</p>
         <h2 id="ct-title" className="ct__title t-display">
@@ -61,7 +64,7 @@ export default function Contact() {
             <div><dt className="t-label">Elsewhere</dt>
               <dd className="ct__socials">
                 {person.socials.map((s) => (
-                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={socialIcon(s.label)} size={18} /><span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span><Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
+                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Logo3D name={s.label} size={22} /><span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span><Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
                 ))}
               </dd>
             </div>

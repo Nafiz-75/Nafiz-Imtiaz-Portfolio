@@ -204,8 +204,8 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     const t = 2 * Math.tan((camera.fov * Math.PI) / 360)
-    const fw = w < 600 ? 0.72 : 0.6
-    const d = Math.max(H / 0.5 / t, W / fw / t / camera.aspect)
+    const fw = w < 600 ? 0.88 : 0.8
+    const d = Math.max(H / 0.64 / t, W / fw / t / camera.aspect)
     camera.position.set(0, d * 0.2, D / 2 + d)
     camera.lookAt(0, 0.08, 0)
     camera.updateProjectionMatrix()

@@ -94,12 +94,12 @@
   background: radial-gradient(ellipse, rgb(79 121 66 / 0.28), transparent 70%); filter: blur(30px);
 }
 .ws__canvas, .ws__labels {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 8%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 88%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 8%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 88%, transparent 100%);
   mask-composite: intersect;
 }
-.ws__canvas { display: block; width: 100%; height: clamp(440px, 72vh, 760px); }
+.ws__canvas { display: block; width: 100%; height: clamp(440px, 72vh, 760px); touch-action: pan-y; cursor: grab; }
 @media (max-width: 1023px) {
   .ws__canvas, .ws__labels {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 88%, transparent 100%);

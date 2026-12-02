@@ -1,0 +1,38 @@
+.gfield {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  contain: strict;
+}
+.gfield__b {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+  left: calc(var(--x) - 35vmax); top: calc(var(--y) - 35vmax);
+  background: radial-gradient(closest-side, var(--c), transparent);
+  opacity: var(--o, 0.5);
+  transform: translate3d(calc(var(--pmx, 0) * var(--d) * 1vw), calc(var(--pmy, 0) * var(--d) * 1vh), 0);
+  animation: gfield-drift var(--t, 22s) ease-in-out infinite alternate;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.gfield.is-on .gfield__b { animation-play-state: running; }
+.gfield__b--1 { --c: rgb(79 121 66 / 0.55); --x: 15%; --y: 20%; --d: 6; --t: 19s; }
+.gfield__b--2 { --c: rgb(127 166 106 / 0.32); --x: 85%; --y: 30%; --d: -9; --t: 24s; animation-delay: -6s; }
+.gfield__b--3 { --c: rgb(45 74 50 / 0.9); --x: 55%; --y: 95%; --d: 4; --t: 28s; animation-delay: -12s; --o: 0.7; }
+.gfield__b--4 { --c: rgb(185 212 163 / 0.16); --x: 40%; --y: 45%; --d: -14; --t: 17s; animation-delay: -3s; }
+.gfield--b .gfield__b--1 { --x: 80%; --y: 15%; }
+.gfield--b .gfield__b--2 { --x: 10%; --y: 60%; }
+.gfield--b .gfield__b--4 { --x: 65%; --y: 70%; }
+.gfield--c .gfield__b--1 { --x: 50%; --y: 0%; }
+.gfield--c .gfield__b--3 { --x: 15%; --y: 85%; }
+@keyframes gfield-drift {
+  0% { rotate: 0deg; scale: 1; }
+  50% { scale: 1.18; }
+  100% { rotate: 40deg; scale: 0.92; }
+}
+.gfield__b { transform-origin: 40% 60%; }
+.gfield__spot {
+  position: absolute; left: 0; top: 0; width: 640px; height: 640px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(185 212 163 / 0.1), rgb(127 166 106 / 0.05) 45%, transparent);
+  transform: translate3d(calc(var(--sx, -999px) - 320px), calc(var(--sy, -999px) - 320px), 0);
+  will-change: transform;
+}
+@media (pointer: coarse) { .gfield__spot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .gfield__b { animation: none; } }

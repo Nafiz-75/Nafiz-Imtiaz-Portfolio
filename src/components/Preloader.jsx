@@ -36,7 +36,7 @@ export default function Preloader() {
     const target = { v: 0 }
     tasks.forEach((p) => p.then(() => { done++; target.v = done / tasks.length }))
 
-    const minTime = repeat ? 0.8 : 2.2
+    const minTime = repeat ? 0.7 : 1.6
     const prog = { v: 0 }
     const start = performance.now()
 

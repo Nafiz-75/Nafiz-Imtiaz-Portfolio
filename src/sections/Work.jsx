@@ -127,7 +127,6 @@ export default function Work() {
                     <b>{pad(i)}</b>{x.name}
                   </span>
                 ))}
-                <span ref={(el) => { labels.current[N] = el }} className="ws__core-label">Obaknil platform</span>
               </div>
             </>
           ) : (
