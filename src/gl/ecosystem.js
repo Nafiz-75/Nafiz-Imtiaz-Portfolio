@@ -2,7 +2,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Group, DoubleSide,
   CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Raycaster, Vector2, Vector3, Color,
   BufferGeometry, BufferAttribute, Points, Line, LineBasicMaterial, IcosahedronGeometry, MeshBasicMaterial,
-  QuadraticBezierCurve3, AdditiveBlending,
+  QuadraticBezierCurve3, AdditiveBlending, EllipseCurve, LineLoop,
 } from 'three'
 import { gsap } from 'gsap'
 
@@ -30,7 +30,7 @@ const screenVert = /* glsl */ `
 `
 const screenFrag = /* glsl */ `
   uniform sampler2D uMap;
-  uniform float uReady, uFocus, uHover, uBox;
+  uniform float uReady, uFocus, uHover, uBox, uSweep;
   uniform vec2 uSize;
   uniform vec3 uBg, uHi;
   varying vec2 vUv;
@@ -47,6 +47,9 @@ const screenFrag = /* glsl */ `
     col += uHover * 0.05;
     float scan = smoothstep(0.05, 0.0, abs(vUv.y - line - 0.03)) * (1.0 - step(0.999, uReady));
     col += uHi * scan;
+    // glare that sweeps across the screen when it arrives in focus
+    float g = smoothstep(0.16, 0.0, abs(vUv.x + (1.0 - vUv.y) * 0.45 - uSweep * 1.6 + 0.2));
+    col += uHi * g * 0.32 * step(0.0, uSweep) * (1.0 - step(1.0, uSweep));
     if (uBox > 0.5) {
       vec2 p = (vUv - 0.5) * uSize;
       float d = box(p, uSize * 0.5, 0.035);
@@ -76,7 +79,7 @@ const flowVert = /* glsl */ `
     vec3 p = mix(mix(position, aP1, t), mix(aP1, aP2, t), t);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uPx / -mv.z;
+    gl_PointSize = clamp(uPx / max(-mv.z, 0.1), 0.0, 24.0);
     vA = sin(t * 3.14159);
   }
 `
@@ -90,12 +93,14 @@ const flowFrag = /* glsl */ `
   }
 `
 const dotsVert = /* glsl */ `
-  uniform float uPx;
+  uniform float uPx, uTime;
   varying float vA;
   void main(){
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 p = position;
+    p.y += sin(p.x * 0.9 + uTime * 0.8) * 0.05 + cos(p.z * 1.1 + uTime * 0.6) * 0.05;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uPx / -mv.z;
+    gl_PointSize = clamp(uPx / max(-mv.z, 0.1), 0.0, 24.0);
     vA = smoothstep(7.0, 1.5, length(position.xz));
   }
 `
@@ -155,7 +160,7 @@ const CORE = new Vector3(0, -0.1, -1.35)
 
 export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, onHover, reduced = false } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  const dpr = Math.min(window.devicePixelRatio, 2)
+  const dpr = Math.min(window.devicePixelRatio, 1.75)
   renderer.setPixelRatio(dpr)
   const scene = new Scene()
   const camera = new PerspectiveCamera(32, 1, 0.1, 60)
@@ -174,7 +179,7 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
     g.position.set(...slot.pos); g.rotation.y = slot.yaw
     const u = {
       uMap: { value: null }, uReady: { value: 0 }, uFocus: { value: 0 }, uHover: { value: 0 }, uBend: { value: 0 },
-      uBox: { value: it.kind === 'phone' ? 0 : 1 }, uSize: { value: new Vector2(w, h) }, uBg: { value: C.bg }, uHi: { value: C.hi },
+      uBox: { value: it.kind === 'phone' ? 0 : 1 }, uSweep: { value: -1 }, uSize: { value: new Vector2(w, h) }, uBg: { value: C.bg }, uHi: { value: C.hi },
     }
     const mesh = new Mesh(track(new PlaneGeometry(w, h, 32, 1)), track(new ShaderMaterial({
       vertexShader: screenVert, fragmentShader: screenFrag, uniforms: u, transparent: true, side: DoubleSide, depthWrite: false,
@@ -238,22 +243,54 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
   flow.frustumCulled = false
   world.add(flow)
 
+  // ---- Burst: a bright packet of bookings races to the chosen product ---------------
+  const BN = 18
+  const burstGeo = track(new BufferGeometry())
+  burstGeo.setAttribute('position', new BufferAttribute(new Float32Array(BN * 3), 3))
+  burstGeo.setAttribute('aIdx', new BufferAttribute(Float32Array.from({ length: BN }, (_, k) => k / BN), 1))
+  const burstU = { uK: { value: 0 }, uA: { value: new Vector3() }, uB: { value: new Vector3() }, uC: { value: new Vector3() }, uPx: { value: 70 * dpr }, uCol: { value: C.hi } }
+  const burst = new Points(burstGeo, track(new ShaderMaterial({
+    vertexShader: `
+      attribute float aIdx; uniform float uK, uPx; uniform vec3 uA, uB, uC; varying float vA;
+      void main(){
+        float t = clamp(uK * 1.5 - aIdx * 0.5, 0.0, 1.0);
+        vec3 p = mix(mix(uA, uB, t), mix(uB, uC, t), t);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(uPx * (1.0 - aIdx * 0.85) / max(-mv.z, 0.1), 0.0, 48.0);
+        vA = step(0.001, t) * (1.0 - step(0.999, t)) * (1.0 - aIdx);
+      }`,
+    fragmentShader: flowFrag.replace('varying float vA;', 'varying float vA;'), uniforms: burstU, transparent: true, depthWrite: false, blending: AdditiveBlending,
+  })))
+  burst.frustumCulled = false
+  world.add(burst)
+
+  // ---- Orbit rings round the core --------------------------------------------------------
+  const rings = [0.62, 0.86].map((r, k) => {
+    const pts = new EllipseCurve(0, 0, r, r * 0.92).getPoints(96).map((p) => new Vector3(p.x, p.y, 0))
+    const ring = new LineLoop(track(new BufferGeometry().setFromPoints(pts)), track(new LineBasicMaterial({ color: k ? PAL.g500 : PAL.g300, transparent: true, opacity: k ? 0.45 : 0.6 })))
+    ring.rotation.set(1.1 + k * 0.5, k * 0.7, 0)
+    core.add(ring)
+    return ring
+  })
+
   // ---- Floor of points ---------------------------------------------------------------
   const pts = []
   for (let x = -7; x <= 7; x += 0.32) for (let z = -6; z <= 3; z += 0.32) pts.push(x, -1.95, z)
+  const dotsU = { uPx: { value: 9 * dpr }, uTime: { value: 0 }, uCol: { value: C.mid } }
   const dotsGeo = track(new BufferGeometry()); dotsGeo.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3))
-  world.add(new Points(dotsGeo, track(new ShaderMaterial({ vertexShader: dotsVert, fragmentShader: dotsFrag, uniforms: { uPx: { value: 9 * dpr }, uCol: { value: C.mid } }, transparent: true, depthWrite: false }))))
+  world.add(new Points(dotsGeo, track(new ShaderMaterial({ vertexShader: dotsVert, fragmentShader: dotsFrag, uniforms: dotsU, transparent: true, depthWrite: false }))))
 
   // ---- Camera rig ----------------------------------------------------------------------
   const cam = { pos: new Vector3(0, 0.6, 11), look: new Vector3(0, -0.1, 0) }
   const fit = (i) => {
     const s = screens[i]
     const t = 2 * Math.tan((camera.fov * Math.PI) / 360)
-    const wide = camera.aspect < 1 ? 0.86 : 0.66
-    const dist = Math.max(s.h / 0.7, s.w / camera.aspect / wide) / t
+    const wide = camera.aspect < 1 ? 0.84 : 0.6
+    const dist = Math.max(s.h / 0.64, s.w / camera.aspect / wide) / t
     return { pos: s.base.clone().addScaledVector(s.normal, dist), look: s.base.clone() }
   }
-  let active = 0, flight = null, bend = { v: 0 }
+  let active = 0, flight = null, bend = { v: 0 }, enter = reduced ? 1 : 0, enterS = enter
   const focus = (i, instant = false) => {
     active = i
     const to = fit(i)
@@ -262,6 +299,10 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
     const fromP = cam.pos.clone(), fromL = cam.look.clone()
     const ctrl = fromP.clone().lerp(to.pos, 0.5); ctrl.z += 2.6; ctrl.y += 0.35
     const p = { k: 0 }
+    const cv = curves[i]
+    burstU.uA.value.copy(cv.v0); burstU.uB.value.copy(cv.v1); burstU.uC.value.copy(cv.v2)
+    gsap.fromTo(burstU.uK, { value: 0 }, { value: 1, duration: 1.3, ease: 'power2.inOut' })
+    gsap.fromTo(screens[i].u.uSweep, { value: 0 }, { value: 1, duration: 1.1, delay: 1.25, ease: 'power2.inOut', onComplete: () => { screens[i].u.uSweep.value = -1 } })
     flight = gsap.to(p, {
       k: 1, duration: 1.6, ease: 'expo.inOut',
       onUpdate() {
@@ -325,6 +366,15 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
     if (!entered) { entered = true; focus(active) } // first sight: fly in from the overview
     time += reduced ? 0 : dt
     flowU.uTime.value = time
+    dotsU.uTime.value = time
+    rings[0].rotation.z = time * 0.35; rings[1].rotation.z = -time * 0.22
+    // Scroll entry (21st.dev "container scroll"): the constellation arrives tilted
+    // back and low, and rights itself as the section scrolls into place.
+    enterS += (enter - enterS) * (1 - Math.pow(0.004, dt))
+    const ke = 1 - enterS
+    world.rotation.x = ke * 0.62
+    world.rotation.y = ke * -0.35
+    world.position.set(0, -ke * 1.1, -ke * 3.2)
     mouseS.lerp(mouse, 1 - Math.pow(0.02, dt))
     shell.rotation.y = time * 0.25; shell.rotation.x = time * 0.12
     heart.scale.setScalar(1 + Math.sin(time * 2.2) * 0.08)
@@ -336,9 +386,12 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
     camera.lookAt(cam.look)
     camera.updateMatrixWorld()
 
+    world.updateMatrixWorld()
     const W = canvas.clientWidth, H = canvas.clientHeight
     screens.forEach((s, i) => {
       s.g.position.y = s.base.y + Math.sin(time * 0.7 + i * 1.7) * 0.025
+      s.g.rotation.y = SLOTS[i % SLOTS.length].yaw + mouseS.x * 0.09 * s.u.uFocus.value
+      s.g.rotation.x = mouseS.y * 0.06 * s.u.uFocus.value
       const isA = i === active ? 1 : 0
       s.u.uFocus.value += (isA - s.u.uFocus.value) * (1 - Math.pow(0.03, dt))
       s.hover += ((i === hovered ? 1 : 0) - s.hover) * (1 - Math.pow(0.01, dt))
@@ -356,7 +409,7 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
     })
     const cl = labels[screens.length]
     if (cl) {
-      proj.copy(CORE).add(new Vector3(0, -0.5, 0)); proj.project(camera)
+      proj.set(0, -0.62, 0); core.localToWorld(proj); proj.project(camera)
       cl.style.transform = `translate3d(${((proj.x + 1) / 2) * W}px, ${((1 - proj.y) / 2) * H}px, 0) translateX(-50%)`
       cl.style.opacity = proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 ? '' : '0'
     }
@@ -372,6 +425,7 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
   raf = requestAnimationFrame(loop)
 
   return {
+    setEnter: (v) => { enter = reduced ? 1 : v },
     focus: (i) => { if (i !== active || !entered) { if (entered) focus(i); else active = i } },
     dispose() {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); flight?.kill()

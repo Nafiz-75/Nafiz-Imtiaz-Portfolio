@@ -40,15 +40,12 @@
   margin-top: clamp(1.5rem, 1rem + 1.4vw, 2.4rem);
   min-height: 58px; padding: 6px 6px 6px 1.6rem;
   border-radius: var(--radius-pill);
-  background: var(--g100); color: var(--g900);
   font-size: 1.04rem; font-weight: 600; letter-spacing: -0.01em;
-  box-shadow: 0 10px 30px -14px rgb(185 212 163 / 0.55);
-  transition: background 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
 }
-.hero__cta:hover { background: var(--g50); box-shadow: 0 16px 40px -14px rgb(238 245 230 / 0.7); }
 .hero__cta-icon {
   display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
-  background: var(--g900); color: var(--g100);
+  background: var(--g50); color: var(--g900);
+  box-shadow: 0 2px 8px rgb(18 31 21 / 0.35);
   transition: transform 0.5s var(--ease-out);
 }
 .hero__cta-icon svg { transition: transform 0.5s var(--ease-out); }

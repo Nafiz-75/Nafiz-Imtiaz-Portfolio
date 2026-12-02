@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { BEZIER, prefersReducedMotion } from '../lib/motion'
+import { BEZIER, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
 import { useNear } from '../lib/hooks'
 import { getImage } from '../lib/images'
 import { obaknil } from '../data/content'
@@ -51,9 +51,16 @@ export default function Work() {
           onHover: setHover,
           onSelect: (i, origin) => setOpen({ i, origin }),
         })
+        // Scroll-linked entry: the scene tilts upright as the stage scrolls into view.
+        const st = ScrollTrigger.create({
+          trigger: canvas.current, start: 'top bottom', end: 'top 30%', scrub: true,
+          onUpdate: (self) => eco.current?.setEnter(self.progress),
+          onRefresh: (self) => eco.current?.setEnter(self.progress),
+        })
+        eco.current.st = st
       } catch { setFailed(true) }
     })
-    return () => { alive = false; eco.current?.dispose(); eco.current = null }
+    return () => { alive = false; eco.current?.st?.kill(); eco.current?.dispose(); eco.current = null }
   }, [near])
 
   useEffect(() => { eco.current?.focus(active) }, [active])
@@ -69,7 +76,15 @@ export default function Work() {
           <span className="ws__now"><i aria-hidden="true" /> Currently building at {obaknil.company}</span>
         </p>
         <RevealText as="h2" id="ws-title" className="t-h2">The platform I’m building: <span className="t-serif">one booking ecosystem, four products.</span></RevealText>
-        <RevealBlock className="ws__lede"><p className="t-lede">{obaknil.lede}</p><p className="t-label">{obaknil.kicker}</p></RevealBlock>
+        <RevealBlock className="ws__lede">
+          <p className="t-lede">{obaknil.lede}</p>
+          <dl className="ws__facts">
+            <div><dt>Products</dt><dd>{N}</dd></div>
+            <div><dt>Live</dt><dd>{obaknil.products.filter((x) => x.status === 'Live').length}</dd></div>
+            <div><dt>In Figma</dt><dd>{obaknil.products.filter((x) => x.status === 'Figma').length}</dd></div>
+          </dl>
+          <p className="t-label">{obaknil.kicker}</p>
+        </RevealBlock>
       </div>
 
       <div className="wrap ws__body">
@@ -77,20 +92,24 @@ export default function Work() {
           <ol className="ws__list" aria-label="Obaknil products">
             {obaknil.products.map((x, i) => (
               <li key={x.id}>
-                <button className={`ws__item ${i === active ? 'is-active' : ''} ${i === hover ? 'is-hover' : ''}`} onClick={() => setActive(i)} aria-pressed={i === active}>
-                  <span className="ws__num t-label">{pad(i)}</span>
+                <button className={`ws__item ${i === active ? 'is-active' : ''} ${i === hover ? 'is-hover' : ''}`} onClick={() => setActive(i)} aria-pressed={i === active}
+                  onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`) }}>
+                  <span className="ws__num">{pad(i)}</span>
                   <span className="ws__name">{x.name}</span>
                   <span className={`chip ${x.status === 'Live' ? 'chip--live' : ''}`}>{x.status}</span>
+                  <span className="ws__sum"><span>{x.summary}</span></span>
                 </button>
               </li>
             ))}
           </ol>
           <div className="ws__detail" aria-live="polite">
+            <span className="ws__beam" aria-hidden="true" />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={p.id} initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }} transition={{ duration: 0.55, ease: BEZIER.out }}>
+                <p className="ws__detail-k t-label"><span className="accent">{pad(active)}</span> · {p.tags.join(' · ')}</p>
                 <h3 className="t-h3">{p.name}</h3>
-                <p className="t-body">{p.summary} {p.detail}</p>
+                <p className="t-body">{p.detail}</p>
                 <LinkRow links={p.links} />
               </motion.div>
             </AnimatePresence>

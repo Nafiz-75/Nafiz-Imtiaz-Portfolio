@@ -75,6 +75,9 @@
   --g300: #7fa66a;
   --g100: #b9d4a3;
   --g50: #eef5e6;
+  /* Deeper shades mixed only from the palette, for intensity */
+  --g950: color-mix(in srgb, var(--g900) 62%, #000);
+  --g500-deep: color-mix(in srgb, var(--g500) 72%, var(--g900));
 
   --bg: var(--g900);
   --charcoal: color-mix(in srgb, var(--g700) 42%, var(--g900));
