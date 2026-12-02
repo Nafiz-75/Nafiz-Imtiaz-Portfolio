@@ -1,5 +1,6 @@
 .logo3d {
   --s: 28px;
+  --brand: var(--g300);
   display: inline-grid; place-items: center; flex: none;
   width: var(--s); height: var(--s);
   perspective: calc(var(--s) * 6);
@@ -13,12 +14,16 @@
   animation-delay: calc(var(--i, 0) * -0.7s);
 }
 .logo3d__layer {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  fill: color-mix(in srgb, var(--g500) calc(100% - var(--k) * 12%), var(--g900));
-  transform: translateZ(calc(var(--k) * var(--s) * -0.035));
-  backface-visibility: visible;
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  transform: translateZ(calc(var(--k) * var(--s) * -0.032));
 }
-.logo3d__layer:first-child { fill: var(--g50); filter: drop-shadow(0 0 calc(var(--s) * 0.18) rgb(185 212 163 / 0.35)); }
+/* Extrusion: silhouettes in a darkened brand colour, deeper = darker */
+.logo3d__layer:not(:last-child) * {
+  fill: color-mix(in srgb, var(--brand) calc(62% - var(--k) * 6%), #050a06) !important;
+  stroke: none !important;
+}
+/* Front face: the official logo in its real colours, with a soft brand glow */
+.logo3d__layer:last-child { filter: drop-shadow(0 0 calc(var(--s) * 0.22) color-mix(in srgb, var(--brand) 45%, transparent)); }
 @keyframes logo3d-sway {
   0%, 100% { rotate: y -22deg; }
   50% { rotate: y 22deg; }

@@ -64,7 +64,7 @@ export default function Contact() {
             <div><dt className="t-label">Elsewhere</dt>
               <dd className="ct__socials">
                 {person.socials.map((s) => (
-                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Logo3D name={s.label} size={22} /><span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span><Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
+                  <a key={s.label} className="link-pill link-pill--social" href={s.href} target="_blank" rel="noopener noreferrer"><Logo3D name={s.label} size={24} /><span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span><Icon name="arrow" /><span className="sr-only"> (opens in a new tab)</span></a>
                 ))}
               </dd>
             </div>

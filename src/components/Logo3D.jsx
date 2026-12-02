@@ -1,29 +1,45 @@
 import { useRef } from 'react'
-import { siFigma, siBehance, siGithub, siReact, siVite, siTailwindcss, siJavascript, siHtml5, siCss, siGit, siPython } from 'simple-icons'
+import { siBehance, siGithub, siVite } from 'simple-icons'
+import RAW from '../data/logos.json'
 import './logo3d.css'
 
-// LinkedIn's mark is not in simple-icons; this is the plain "in" monogram, drawn to the same 24-unit grid.
-const linkedin = 'M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z'
-
-export const LOGOS = {
-  LinkedIn: linkedin, Behance: siBehance.path, GitHub: siGithub.path, Figma: siFigma.path, FigJam: siFigma.path,
-  React: siReact.path, Vite: siVite.path, 'Tailwind CSS': siTailwindcss.path, JavaScript: siJavascript.path,
-  HTML5: siHtml5.path, CSS3: siCss.path, Git: siGit.path, Python: siPython.path,
+// Official full-colour marks (svgl.app). Vite, GitHub and Behance are composed here from
+// simple-icons glyphs in their official brand colours.
+const LOGOS = {
+  ...RAW,
+  FigJam: RAW.Figma,
+  Vite: {
+    vb: '0 0 24 24',
+    svg: `<defs><linearGradient id="vi-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#41D1FF"/><stop offset="1" stop-color="#BD34FE"/></linearGradient></defs><path fill="url(#vi-g)" d="${siVite.path}"/>`,
+  },
+  GitHub: { vb: '0 0 24 24', svg: `<path fill="#ffffff" d="${siGithub.path}"/>` },
+  Behance: {
+    vb: '0 0 24 24',
+    svg: `<rect width="24" height="24" rx="5" fill="#1769FF"/><path fill="#ffffff" transform="translate(4.2 4.2) scale(0.65)" d="${siBehance.path}"/>`,
+  },
 }
-const brandOf = (name) => LOGOS[name] || LOGOS[name.split(' (')[0]]
-export const hasLogo = (name) => Boolean(brandOf(name))
+// Main brand colour per mark: drives the extruded sides and the glow.
+const BRAND = {
+  Figma: '#A259FF', FigJam: '#A259FF', HTML5: '#E34F26', CSS3: '#663399', JavaScript: '#F0DB4F', React: '#58C4DC',
+  'Tailwind CSS': '#38BDF8', Python: '#387EB8', Git: '#DE4C36', Motion: '#FFF312', LinkedIn: '#0A66C2',
+  Vite: '#8E5CFF', GitHub: '#E6EDF3', Behance: '#1769FF',
+}
+
+const keyOf = (name) => (LOGOS[name] ? name : LOGOS[name.split(' (')[0]] ? name.split(' (')[0] : null)
+export const hasLogo = (name) => Boolean(keyOf(name))
 
 const DEPTH = 7 // extrusion layers
 
 /**
- * A brand mark as a real 3D object: the glyph is extruded through stacked layers in
- * preserve-3d space (forest 700 → 500 sides, cream face). It idles with a slow sway,
- * leans toward the pointer and spins once on hover.
+ * A brand mark in its real colours, built as a 3D object: the front face is the official
+ * logo, extruded through stacked silhouette layers in a darker shade of the brand colour
+ * (preserve-3d). It idles with a slow sway, leans toward the pointer and spins on hover.
  */
 export default function Logo3D({ name, size = 28, className = '' }) {
   const ref = useRef(null)
-  const d = brandOf(name)
-  if (!d) return null
+  const k = keyOf(name)
+  if (!k) return null
+  const { vb, svg } = LOGOS[k]
   const move = (e) => {
     const el = ref.current, r = el.getBoundingClientRect()
     el.style.setProperty('--lx', ((e.clientY - r.top) / r.height - 0.5) * -40 + 'deg')
@@ -31,12 +47,11 @@ export default function Logo3D({ name, size = 28, className = '' }) {
   }
   const leave = () => { ref.current?.style.removeProperty('--lx'); ref.current?.style.removeProperty('--ly') }
   return (
-    <span ref={ref} className={`logo3d ${className}`} style={{ '--s': `${size}px` }} onPointerMove={move} onPointerLeave={leave} aria-hidden="true">
+    <span ref={ref} className={`logo3d ${className}`} style={{ '--s': `${size}px`, '--brand': BRAND[k] }} onPointerMove={move} onPointerLeave={leave} aria-hidden="true">
       <span className="logo3d__rig">
-        {Array.from({ length: DEPTH }, (_, k) => (
-          <svg key={k} viewBox="0 0 24 24" className="logo3d__layer" style={{ '--k': k }}>
-            <path d={d} />
-          </svg>
+        {Array.from({ length: DEPTH }, (_, i) => (
+          <svg key={i} viewBox={vb} preserveAspectRatio="xMidYMid meet" className="logo3d__layer" style={{ '--k': DEPTH - 1 - i }}
+            dangerouslySetInnerHTML={{ __html: i === DEPTH - 1 ? svg : svg.replace(/<defs>.*?<\/defs>/g, '') }} />
         ))}
       </span>
     </span>

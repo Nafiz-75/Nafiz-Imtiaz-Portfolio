@@ -137,7 +137,7 @@ export default function About() {
             </div>
             <div>
               <h3 className="t-label ab__h">Tools</h3>
-              <ul className="ab__toolkit">{toolNames.filter(hasLogo).map((t, i) => <li key={t} className="tool" style={{ '--i': i }}><Logo3D name={t} size={30} /><span>{t.split(' (')[0]}</span></li>)}</ul>
+              <ul className="ab__toolkit">{toolNames.filter(hasLogo).map((t, i) => <li key={t} className="tool" style={{ '--i': i }}><Logo3D name={t} size={36} /><span>{t.split(' (')[0]}</span></li>)}</ul>
               <p className="ab__tools">{toolNames.filter((t) => !hasLogo(t)).slice(0, 8).map((t) => <span className="chip" key={t}>{t}</span>)}</p>
             </div>
           </RevealBlock>
