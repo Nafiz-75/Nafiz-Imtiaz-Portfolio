@@ -13,6 +13,7 @@ import CaseStudies from './sections/CaseStudies'
 import Projects from './sections/Projects'
 import About from './sections/About'
 import Contact from './sections/Contact'
+import './styles/glass.css' // last, so glass surfaces layer over section styles
 
 // Smooth scroll must exist before any ScrollTrigger is created.
 initSmoothScroll()
