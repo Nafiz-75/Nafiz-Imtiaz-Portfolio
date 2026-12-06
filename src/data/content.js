@@ -1,5 +1,5 @@
 // Single source of truth for every word and link on the site.
-// Sourced from Nafiz_Imtiaz_Projects.md and Nafiz-Imtiaz-Resume.pdf.
+// Sourced from Nafiz_Imtiaz_Projects.md and Nafiz_Imtiaz_UI_UX_Designer_Resume.pdf.
 
 export const person = {
   name: 'Nafiz Imtiaz',
@@ -10,7 +10,7 @@ export const person = {
   email: 'nafiz5627@gmail.com',
   phone: '+880 1781-719178',
   phoneHref: 'tel:+8801781719178',
-  resume: 'Nafiz-Imtiaz-Resume.pdf',
+  resume: 'Nafiz_Imtiaz_UI_UX_Designer_Resume.pdf',
   intro:
     'Research-driven UI/UX designer with almost two years of freelance and full-time experience. I turn real user behaviour into clear, conversion-focused products, designing in Figma and building live front-end prototypes in React, so ideas are tested in the browser, not just on the canvas.',
   summary:
@@ -353,7 +353,7 @@ export const process = [
 export const education = {
   degree: 'BSc in Computer Science and Engineering',
   school: 'Daffodil International University',
-  year: 'Graduated 2024',
+  year: 'Graduated December 2025',
   focus: 'Human-Computer Interaction, Web Technologies, Data Analysis, Machine Learning',
 }
 

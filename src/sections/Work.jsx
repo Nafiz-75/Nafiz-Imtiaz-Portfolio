@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BEZIER, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
-import { useNear } from '../lib/hooks'
+import { useGlGate } from '../lib/hooks'
 import { getImage } from '../lib/images'
 import { obaknil } from '../data/content'
 import { RevealText, RevealBlock } from '../components/Reveal'
@@ -36,7 +36,7 @@ export default function Work() {
   const [hover, setHover] = useState(-1)
   const [open, setOpen] = useState(null) // { i, origin }
   const [failed, setFailed] = useState(false)
-  const [nearRef, near] = useNear('80%')
+  const [nearRef, near, glDone] = useGlGate('150%')
 
   useEffect(() => {
     if (!near) return
@@ -59,7 +59,8 @@ export default function Work() {
         })
         eco.current.st = st
       } catch { setFailed(true) }
-    })
+      glDone()
+    }, () => { setFailed(true); glDone() })
     return () => { alive = false; eco.current?.st?.kill(); eco.current?.dispose(); eco.current = null }
   }, [near])
 

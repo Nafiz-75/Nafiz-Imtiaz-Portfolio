@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { live } from '../lib/offscreen'
 import './gradient.css'
 
 /**
@@ -9,10 +10,12 @@ import './gradient.css'
  */
 const fields = new Set()
 let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0, px = -9999, py = -9999
-const root = typeof document !== 'undefined' ? document.documentElement : null
 const tick = () => {
   cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06
-  root.style.setProperty('--pmx', cx.toFixed(4)); root.style.setProperty('--pmy', cy.toFixed(4))
+  // Set the pointer vars on on-screen sections only: on :root they would restyle the
+  // whole document every frame.
+  const mx = cx.toFixed(4), my = cy.toFixed(4)
+  live.forEach((el) => { el.style.setProperty('--pmx', mx); el.style.setProperty('--pmy', my) })
   fields.forEach((el) => {
     if (!el.__on) return
     const r = el.getBoundingClientRect()

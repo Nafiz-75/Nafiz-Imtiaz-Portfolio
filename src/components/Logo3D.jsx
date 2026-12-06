@@ -28,7 +28,7 @@ const BRAND = {
 const keyOf = (name) => (LOGOS[name] ? name : LOGOS[name.split(' (')[0]] ? name.split(' (')[0] : null)
 export const hasLogo = (name) => Boolean(keyOf(name))
 
-const DEPTH = 7 // extrusion layers
+const DEPTH = 4 // extrusion layers (each one is a GPU layer, so keep this small)
 
 /**
  * A brand mark in its real colours, built as a 3D object: the front face is the official

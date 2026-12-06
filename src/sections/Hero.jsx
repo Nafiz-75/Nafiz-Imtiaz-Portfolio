@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { gsap, SplitText, useGSAP, prefersReducedMotion, BEZIER, EASE } from '../lib/motion'
-import { useStore } from '../lib/store'
+import { useStore, setStore, getStore } from '../lib/store'
 import { scrollToTarget } from '../lib/smooth'
 import { getImage } from '../lib/images'
 import { hero, person } from '../data/content'
@@ -45,21 +45,28 @@ export default function Hero() {
           },
         })
         if (prefersReducedMotion()) stage.current.uniforms.uIntro.value = 1
-      } catch { setGlFailed(true) }
-    })
+        stage.current.ready.then(() => setStore({ heroReady: true }))
+        // Very slow device: the loader timed out before the scene existed. Start it now.
+        if (getStore().introDone) {
+          stage.current.start()
+          gsap.to(stage.current.uniforms.uIntro, { value: 1, duration: 1.6, ease: 'power2.inOut' })
+        }
+      } catch { setGlFailed(true); setStore({ heroReady: true }) }
+    }, () => { setGlFailed(true); setStore({ heroReady: true }) })
     return () => { alive = false; stage.current?.dispose(); stage.current = null }
   }, [])
 
   // ---- Opening choreography (after the preloader hands over) --------------------
   useGSAP(() => {
     if (!introDone) return
+    stage.current?.start()
     const q = gsap.utils.selector(root)
     if (prefersReducedMotion()) { gsap.set(q('.hero__reveal'), { autoAlpha: 1 }); return }
     const split = SplitText.create(q('.hero__title')[0], { type: 'chars', charsClass: 'hero__char' })
     const tl = gsap.timeline({ defaults: { ease: EASE.out } })
     tl.set(q('.hero__reveal'), { autoAlpha: 1 })
       .to({}, { duration: 2.6, ease: 'power2.inOut', onUpdate() { if (stage.current) stage.current.uniforms.uIntro.value = this.progress() } }, 0)
-      .from(split.chars, { yPercent: 120, rotate: 8, opacity: 0, filter: 'blur(14px)', duration: 1.3, stagger: 0.045 }, 0.55)
+      .from(split.chars, { yPercent: 120, rotate: 8, opacity: 0, duration: 1.3, stagger: 0.045 }, 0.55)
       .from(q('.hero__role'), { opacity: 0, letterSpacing: '0.6em', duration: 1.4 }, 0.9)
       .from(q('.hero__cta'), { opacity: 0, y: 24, scale: 0.9, duration: 1 }, 1.2)
       .from(q('.hero__nav, .hero__projector'), { opacity: 0, duration: 1.2, stagger: 0.1 }, 0.3)
@@ -115,10 +122,10 @@ export default function Hero() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.p key={s.id} className="hero__say"
               initial="hide" animate="show" exit="out"
-              variants={{ show: { transition: { staggerChildren: 0.035 } }, out: { opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.35 } } }}>
+              variants={{ show: { transition: { staggerChildren: 0.035 } }, out: { opacity: 0, y: -12, transition: { duration: 0.35 } } }}>
               {[...s.lead.split(' ').map((w) => ({ w, a: true })), ...s.rest.split(' ').map((w) => ({ w }))].map((x, i) => (
                 <motion.span key={i} className={x.a ? 'hero__lead' : undefined}
-                  variants={{ hide: { opacity: 0, y: 14, filter: 'blur(8px)' }, show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: BEZIER.out } } }}>
+                  variants={{ hide: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: BEZIER.out } } }}>
                   {x.w}{' '}
                 </motion.span>
               ))}

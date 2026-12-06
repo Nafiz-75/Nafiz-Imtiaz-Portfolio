@@ -15,11 +15,11 @@
 }
 .logo3d__layer {
   position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
-  transform: translateZ(calc(var(--k) * var(--s) * -0.032));
+  transform: translateZ(calc(var(--k) * var(--s) * -0.064)); /* same total depth as 7 layers at 0.032 */
 }
 /* Extrusion: silhouettes in a darkened brand colour, deeper = darker */
 .logo3d__layer:not(:last-child) * {
-  fill: color-mix(in srgb, var(--brand) calc(62% - var(--k) * 6%), #050a06) !important;
+  fill: color-mix(in srgb, var(--brand) calc(62% - var(--k) * 10%), #050a06) !important;
   stroke: none !important;
 }
 /* Front face: the official logo in its real colours, with a soft brand glow */
@@ -36,6 +36,9 @@
 :is(a, button, .tool):focus-visible > .logo3d .logo3d__rig {
   animation: logo3d-spin 1.1s var(--ease-out) 1;
 }
+/* Off screen: drop the 3D layers entirely so the compositor has nothing to track */
+.is-idle .logo3d__rig { transform-style: flat; transform: none; }
+.is-idle .logo3d__layer { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .logo3d__rig { animation: none !important; }
 }

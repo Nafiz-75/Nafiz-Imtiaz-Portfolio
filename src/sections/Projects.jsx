@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BEZIER, prefersReducedMotion } from '../lib/motion'
-import { useNear } from '../lib/hooks'
+import { useGlGate } from '../lib/hooks'
 import { getImage } from '../lib/images'
 import { projects } from '../data/content'
 import { RevealText, RevealBlock } from '../components/Reveal'
@@ -21,7 +21,7 @@ export default function Projects() {
   const [open, setOpen] = useState(null) // { i, origin }
   const lastPt = useRef(null)
   const [failed, setFailed] = useState(false)
-  const [nearRef, near] = useNear('90%')
+  const [nearRef, near, glDone] = useGlGate('150%')
 
   useEffect(() => {
     if (!near) return
@@ -39,7 +39,8 @@ export default function Projects() {
           onSelect: (i) => setOpen({ i, origin: lastPt.current }),
         })
       } catch { setFailed(true) }
-    })
+      glDone()
+    }, () => { setFailed(true); glDone() })
     return () => { alive = false; arc.current?.dispose(); arc.current = null }
   }, [near])
 

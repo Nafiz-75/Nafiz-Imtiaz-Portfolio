@@ -2,6 +2,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Group, DoubleSide,
   TextureLoader, SRGBColorSpace, LinearMipmapLinearFilter, Raycaster, Vector2, Vector3, Color,
 } from 'three'
+import { prewarmTexture, precompile } from './warm'
 
 /**
  * Projects as an endless arc of film frames. Every cover keeps its own aspect ratio
@@ -84,6 +85,7 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
       t.colorSpace = SRGBColorSpace; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter
       mesh.material.uniforms.uMap.value = t
       refl.material.uniforms.uMap.value = t
+      prewarmTexture(renderer, t)
       const s = performance.now()
       const fade = () => {
         const k = Math.min((performance.now() - s) / 600, 1)
@@ -236,6 +238,7 @@ export function createArc(canvas, items, { onActive, onSelect, onHover, reduced 
   ro.observe(canvas)
   window.addEventListener('themechange', readTheme)
   readTheme(); resize()
+  precompile(renderer, scene, camera)
   raf = requestAnimationFrame(loop)
 
   const api = {

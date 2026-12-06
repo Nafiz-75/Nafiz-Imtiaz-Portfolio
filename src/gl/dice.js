@@ -4,6 +4,7 @@ import {
   Color, Vector2, Vector3,
 } from 'three'
 import gsap from 'gsap'
+import { prewarmTexture, precompile } from './warm'
 
 /**
  * Case studies on a 3D die.
@@ -179,6 +180,7 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
     loader.load(it.src, (t) => {
       t.colorSpace = SRGBColorSpace; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter
       textures[i] = t
+      prewarmTexture(renderer, t)
       slotItem.forEach((item, s) => {
         if (item !== i) return
         const u = mats[slotGroup[s]].uniforms
@@ -380,6 +382,7 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
   const ro = new ResizeObserver(resize)
   ro.observe(canvas)
   resize()
+  precompile(renderer, scene, camera)
   raf = requestAnimationFrame(loop)
 
   return {

@@ -28,7 +28,7 @@
   white-space: nowrap;
   text-shadow: 0 2px 40px rgb(27 46 31 / 0.6);
 }
-.hero__char { display: inline-block; will-change: transform, filter; }
+.hero__char { display: inline-block; }
 .hero__role {
   margin-top: clamp(1rem, 0.6rem + 1vw, 1.6rem);
   font-family: var(--font-sans); font-size: clamp(0.78rem, 0.7rem + 0.3vw, 1.02rem);
@@ -97,9 +97,15 @@
   position: absolute; left: 92.7%; top: 67.7%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
   background: radial-gradient(circle at 40% 40%, var(--g50), var(--g100) 35%, var(--g500));
   box-shadow: 0 0 14px var(--g100), 0 0 44px 6px rgb(185 212 163 / 0.35);
-  animation: pj-pulse 3.2s ease-in-out infinite;
 }
-@keyframes pj-pulse { 50% { box-shadow: 0 0 18px var(--g100), 0 0 64px 10px rgb(185 212 163 / 0.45); } }
+/* The pulse is the stronger glow fading in and out on its own layer (opacity runs on
+   the compositor), instead of animating box-shadow, which repaints every frame. */
+.pj__glow::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 18px var(--g100), 0 0 64px 10px rgb(185 212 163 / 0.45);
+  opacity: 0; animation: pj-pulse 3.2s ease-in-out infinite;
+}
+@keyframes pj-pulse { 50% { opacity: 1; } }
 
 @media (max-width: 1023px) {
   .hero__statement { width: min(24ch, 34vw); }
@@ -124,4 +130,4 @@
   .tl__dot-slot { height: 26px; }
   .tl__dot::after { inset: 5px; }
 }
-@media (prefers-reduced-motion: reduce) { .hero__reveal { visibility: visible; } .pj__glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hero__reveal { visibility: visible; } .pj__glow::after { animation: none; } }

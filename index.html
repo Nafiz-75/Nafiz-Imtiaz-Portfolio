@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="is-loading">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -15,8 +15,36 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preload" as="image" href="img/portrait-cut-862.webp" type="image/webp" fetchpriority="high" />
+    <style>
+      /* Boot loader: painted from the HTML alone, before any JS, then swapped for the
+         identical React loader (Preloader.jsx). Keep in step with preloader.css. */
+      html, body { margin: 0; background: #1b2e1f; }
+      #pl-boot { position: fixed; inset: 0; z-index: 100; background: #1b2e1f; color: #eef5e6;
+        font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'SF Pro', 'Inter Variable', 'Inter', system-ui, sans-serif; }
+      #pl-boot .m { position: absolute; top: clamp(1.25rem, 3vw, 2.5rem); margin: 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(238 245 230 / 0.6); }
+      #pl-boot .tl { left: clamp(1.25rem, 3vw, 2.5rem); } #pl-boot .tr { right: clamp(1.25rem, 3vw, 2.5rem); }
+      #pl-boot .n { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; font-weight: 600; letter-spacing: -0.035em; line-height: 1; font-size: clamp(2.6rem, 1rem + 6vw, 6.5rem); }
+      #pl-boot .n span { display: inline-block; animation: pl-boot-in 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      #pl-boot .p { position: absolute; left: 50%; top: calc(46% + clamp(2.6rem, 1rem + 6vw, 6.5rem) * 0.75); transform: translateX(-50%); display: flex; gap: 6px; }
+      #pl-boot .p i { width: 30px; height: 10px; border-radius: 99px; background: rgb(238 245 230 / 0.08); box-shadow: inset 0 0 0 1px rgb(238 245 230 / 0.14); }
+      #pl-boot .f { position: absolute; left: clamp(1.25rem, 3vw, 2.5rem); right: clamp(1.25rem, 3vw, 2.5rem); bottom: clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: 1rem; }
+      #pl-boot .c { display: inline-flex; align-items: flex-start; gap: 0.2rem; font-weight: 600; letter-spacing: -0.04em; line-height: 0.9; }
+      #pl-boot .c b { font-weight: 600; font-size: clamp(3.5rem, 2rem + 6vw, 8rem); font-variant-numeric: tabular-nums; }
+      #pl-boot .c small { font-size: 1.1rem; font-weight: 500; color: #7fa66a; letter-spacing: 0; margin-top: 0.4rem; }
+      #pl-boot .b { display: block; height: 2px; background: rgb(238 245 230 / 0.12); border-radius: 2px; }
+      @keyframes pl-boot-in { from { opacity: 0; transform: translateY(0.35em); } }
+      @media (max-width: 600px) { #pl-boot .tr { display: none; } #pl-boot .p i { width: 22px; } }
+      @media (prefers-reduced-motion: reduce) { #pl-boot .n span { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="pl-boot" aria-hidden="true">
+      <p class="m tl">Portfolio · 2026</p>
+      <p class="m tr">UI/UX Designer · Dhaka</p>
+      <p class="n"><span>Nafiz Imtiaz</span></p>
+      <div class="p"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="f"><span class="c"><b>000</b><small>%</small></span><span class="b"></span></div>
+    </div>
     <div id="root"></div>
     <noscript>
       <p style="padding:2rem;font-family:system-ui">MD. Nafiz Imtiaz — UI/UX Designer, Dhaka. Email <a href="mailto:nafiz5627@gmail.com">nafiz5627@gmail.com</a> · <a href="https://www.behance.net/mdnafizimtiaz2">Behance</a></p>

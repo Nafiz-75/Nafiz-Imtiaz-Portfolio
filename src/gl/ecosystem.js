@@ -5,6 +5,7 @@ import {
   AdditiveBlending, EllipseCurve, LineLoop,
 } from 'three'
 import { gsap } from 'gsap'
+import { prewarmTexture, precompile } from './warm'
 
 /**
  * Obaknil as one ecosystem, staged as a 3D carousel ring. The four product screens ride
@@ -144,7 +145,8 @@ const dotsFrag = /* glsl */ `
 `
 
 // ---- Texture composition: each product drawn into its device chrome ------------
-const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src })
+// decode() runs off the main thread, so drawImage below doesn't decode synchronously
+const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => i.decode().catch(() => {}).then(() => res(i)); i.onerror = rej; i.src = src })
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r) }
 const FONT = `600 24px 'SF Pro Text', -apple-system, 'Inter Variable', Inter, system-ui, sans-serif`
 
@@ -231,6 +233,7 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
     make.then((cv) => {
       const t = track(new CanvasTexture(cv)); t.colorSpace = SRGBColorSpace; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter
       u.uMap.value = t
+      prewarmTexture(renderer, t)
       gsap.to(u.uReady, { value: 1, duration: reduced ? 0 : 1.4, delay: reduced ? 0 : 0.15 * i, ease: 'power2.inOut' })
     }).catch(() => {})
     return { g, mesh, u, glowU, w, h, hover: 0, at: { x: 0, y: 0, z: 0, yaw: 0 }, d: 0 }
@@ -459,6 +462,7 @@ export function createEcosystem(canvas, items, { labels = [], onPick, onSelect, 
   const ro = new ResizeObserver(resize)
   ro.observe(canvas)
   resize()
+  precompile(renderer, scene, camera)
   raf = requestAnimationFrame(loop)
 
   return {

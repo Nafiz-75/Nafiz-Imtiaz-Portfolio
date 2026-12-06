@@ -138,6 +138,12 @@ export function createStage(canvas, { src, ratio, reduced = false, getLayout }) 
   const mesh = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: u, depthTest: false }))
   scene.add(mesh)
 
+  // Resolves once the photo is decoded, uploaded and the shader compiled, so the
+  // first visible frame costs nothing extra (the preloader waits for this).
+  let markReady
+  const ready = new Promise((res) => { markReady = res })
+  // Compile the program now, while the preloader covers the page.
+  try { renderer.compile(scene, camera) } catch { /* compiled lazily on first render instead */ }
   new TextureLoader().load(src, (tex) => {
     tex.colorSpace = NoColorSpace // shader works in display space: photo pixels pass through untouched
     tex.minFilter = LinearFilter
@@ -145,7 +151,10 @@ export function createStage(canvas, { src, ratio, reduced = false, getLayout }) 
     tex.generateMipmaps = false
     u.uMap.value = tex
     u.uReady.value = 1
-  })
+    renderer.initTexture(tex) // upload now, not on the first visible frame
+    layout(); renderer.render(scene, camera) // one warm-up frame while still covered
+    markReady()
+  }, undefined, () => markReady())
 
   let W = 1, H = 1
   const layout = () => {
@@ -177,11 +186,11 @@ export function createStage(canvas, { src, ratio, reduced = false, getLayout }) 
   }
   const onLeave = () => { lensTarget = 0 }
 
-  let visible = true, raf = 0, last = performance.now()
+  let visible = true, active = false, raf = 0, last = performance.now()
   const loop = (now) => {
     raf = requestAnimationFrame(loop)
     const dt = Math.min((now - last) / 1000, 0.05); last = now
-    if (!visible) return
+    if (!visible || !active) return
     if (!reduced) u.uTime.value += dt
     u.uMouse.value.lerp(mouse, 1 - Math.pow(0.0004, dt))
     u.uLens.value += (lensTarget - u.uLens.value) * (1 - Math.pow(0.003, dt))
@@ -199,8 +208,11 @@ export function createStage(canvas, { src, ratio, reduced = false, getLayout }) 
 
   return {
     uniforms: u,
+    ready,
     get hasLens() { return u.uLens.value > 0.5 },
     relayout: layout,
+    // Start drawing every frame (after the loader lifts). Until then it renders nothing.
+    start() { active = true },
     dispose() {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
       window.removeEventListener('pointermove', onMove)

@@ -1,10 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../lib/motion'
-import { getImage } from '../lib/images'
-import { setStore } from '../lib/store'
+import { setStore, getStore, subscribe } from '../lib/store'
+import { glIdle } from '../lib/hooks'
 import './preloader.css'
 
-const CRITICAL = ['portrait', 'obaknil-engine']
 const BANDS = ['g700', 'g500', 'g300', 'g100'] // trail behind the 900 base as it lifts
 
 /**
@@ -14,6 +13,14 @@ const BANDS = ['g700', 'g500', 'g300', 'g100'] // trail behind the 900 base as i
  */
 export default function Preloader() {
   const root = useRef(null)
+  const booted = useRef(false)
+
+  // index.html paints a static copy of this loader before any JS arrives; swap it
+  // for this one in the same frame so the hand-over is invisible.
+  useLayoutEffect(() => {
+    const boot = document.getElementById('pl-boot')
+    if (boot) { booted.current = true; boot.remove() }
+  }, [])
 
   useEffect(() => {
     const el = root.current
@@ -24,24 +31,34 @@ export default function Preloader() {
     sessionStorage.setItem('ni-visited', '1')
 
     if (reduce) {
+      document.documentElement.classList.remove('is-loading')
       setStore({ introDone: true })
       gsap.to(el, { autoAlpha: 0, duration: 0.3, onComplete: () => el.remove() })
       return
     }
 
-    const tasks = [document.fonts.ready, ...CRITICAL.map((s) => new Promise((res) => {
-      const im = new Image(); im.onload = im.onerror = res; const g = getImage(s); im.src = g.url(g.widths.at(-1))
-    }))]
+    // Wait for fonts and for the hero scene to be fully ready (photo uploaded, shader
+    // compiled) and the rest of the page to be built, so the reveal never lands on a
+    // half-built frame.
+    const when = (k) => new Promise((res) => {
+      if (getStore()[k]) return res()
+      const off = subscribe(() => { if (getStore()[k]) { off(); res() } })
+    })
+    // Scenes just below the fold also boot under the loader, so none starts mid-intro.
+    const settled = when('restReady').then(() => new Promise((r) => setTimeout(r, 150))).then(glIdle)
+    const tasks = [document.fonts.ready, when('heroReady'), settled]
     let done = 0
     const target = { v: 0 }
     tasks.forEach((p) => p.then(() => { done++; target.v = done / tasks.length }))
 
-    const minTime = repeat ? 0.7 : 1.6
+    const minTime = repeat ? 0.7 : 1.4
     const prog = { v: 0 }
-    const start = performance.now()
+    const start = booted.current ? 0 : performance.now()
 
-    gsap.from(el.querySelectorAll('.pl__name-c'), { yPercent: 110, duration: 1, stagger: 0.035, ease: 'expo.out', delay: 0.1 })
-    gsap.from(el.querySelectorAll('.pl__meta, .pl__bar, .pl__num-wrap'), { opacity: 0, y: 12, duration: 0.9, stagger: 0.06, ease: 'expo.out', delay: 0.25 })
+    if (!booted.current) {
+      gsap.from(el.querySelectorAll('.pl__name-c'), { yPercent: 110, duration: 1, stagger: 0.035, ease: 'expo.out', delay: 0.1 })
+      gsap.from(el.querySelectorAll('.pl__meta, .pl__bar, .pl__num-wrap'), { opacity: 0, y: 12, duration: 0.9, stagger: 0.06, ease: 'expo.out', delay: 0.25 })
+    }
 
     const pills = el.querySelectorAll('.pl__pill')
     const tick = () => {
@@ -61,6 +78,8 @@ export default function Preloader() {
     function exit() {
       clearTimeout(bail)
       const sheets = [q('.pl__sheet--base'), ...el.querySelectorAll('.pl__band')]
+      // Let the page paint while the loader copy fades, before the sheets lift.
+      document.documentElement.classList.remove('is-loading')
       gsap.timeline({ onComplete: () => el.remove() })
         .to(el.querySelectorAll('.pl__content > *'), { y: -30, opacity: 0, duration: 0.55, stagger: 0.04, ease: 'power3.in' })
         .to(sheets, {

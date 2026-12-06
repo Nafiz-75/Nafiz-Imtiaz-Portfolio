@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { prefersReducedMotion, BEZIER } from '../lib/motion'
-import { useNear } from '../lib/hooks'
+import { useGlGate } from '../lib/hooks'
 import { getImage } from '../lib/images'
 import { caseStudies } from '../data/content'
 import { LinkRow } from '../components/LinkPill'
@@ -70,7 +70,7 @@ export default function CaseStudies() {
   const dice = useRef(null)
   const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
-  const [nearRef, near] = useNear('100%')
+  const [nearRef, near, glDone] = useGlGate('150%')
 
   useEffect(() => {
     if (!near) return
@@ -83,7 +83,8 @@ export default function CaseStudies() {
           return { src: im.src, ratio: im.ratio }
         }), { onActive: setActive, reduced: prefersReducedMotion() })
       } catch { setFailed(true) }
-    })
+      glDone()
+    }, () => { setFailed(true); glDone() })
     return () => { alive = false; dice.current?.dispose(); dice.current = null }
   }, [near])
 
