@@ -1,0 +1,1 @@
+var e=e=>window.requestIdleCallback?requestIdleCallback(e,{timeout:800}):setTimeout(e,50);function t(t,n){let r=n.image;(r&&typeof r.decode==`function`?r.decode().catch(()=>{}):Promise.resolve()).then(()=>e(()=>{try{t.initTexture(n)}catch{}}))}function n(t,n,r){e(()=>{try{t.compileAsync?t.compileAsync(n,r).catch(()=>{}):t.compile(n,r)}catch{}})}export{t as n,n as t};
