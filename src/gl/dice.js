@@ -141,27 +141,53 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
   const textures = new Array(N).fill(null)
 
   // BoxGeometry groups: +x, -x, +y, -y, +z, -z. Turning left brings +z → +x → -z → -x.
+  // The four side faces are slots; covers are painted onto them as the die turns, so
+  // any number of case studies can share four faces (slot s shows item index mod N).
+  const slotGroup = [4, 0, 5, 1]
   const sideOrder = { 4: 0, 0: 1, 5: 2, 1: 3 }
   const mats = []
+  const slotItem = [-1, -1, -1, -1]
   for (let g = 0; g < 6; g++) {
-    const i = sideOrder[g]
-    if (i === undefined || i >= N) {
+    if (sideOrder[g] === undefined || N === 0) {
       mats.push(new ShaderMaterial({ vertexShader: vert, fragmentShader: capFrag, uniforms: { uBg: { value: bg } } }))
       continue
     }
     const faceW = g === 0 || g === 1 ? D : W
-    const m = new ShaderMaterial({
+    mats.push(new ShaderMaterial({
       vertexShader: vert, fragmentShader: faceFrag,
-      uniforms: { uMap: { value: null }, uReady: { value: 0 }, uRatio: { value: items[i].ratio }, uFaceRatio: { value: faceW / H }, uBg: { value: bg } },
-    })
-    loader.load(items[i].src, (t) => {
+      uniforms: { uMap: { value: null }, uReady: { value: 0 }, uRatio: { value: 1 }, uFaceRatio: { value: faceW / H }, uBg: { value: bg } },
+    }))
+  }
+  const paintSlot = (i) => {
+    const s = ((i % 4) + 4) % 4, item = ((i % N) + N) % N
+    const u = mats[slotGroup[s]].uniforms
+    if (slotItem[s] === item && u.uMap.value === textures[item]) return
+    slotItem[s] = item
+    u.uMap.value = textures[item]
+    u.uRatio.value = items[item].ratio
+    u.uReady.value = textures[item] ? 1 : 0
+  }
+  // paint the faces between a and b (the turn's path), then the remaining neighbours of b
+  const paint = (a, b) => {
+    if (!N) return
+    const lo = Math.min(a, b), hi = Math.max(a, b)
+    for (let i = lo; i <= hi; i++) paintSlot(i)
+    const done = new Set(); for (let i = lo; i <= hi; i++) done.add(((i % 4) + 4) % 4)
+    for (const o of [1, -1, 2]) { const i = b + o; if (!done.has(((i % 4) + 4) % 4)) { paintSlot(i); done.add(((i % 4) + 4) % 4) } }
+  }
+  items.forEach((it, i) => {
+    loader.load(it.src, (t) => {
       t.colorSpace = SRGBColorSpace; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter
       textures[i] = t
-      m.uniforms.uMap.value = t
-      gsap.to(m.uniforms.uReady, { value: 1, duration: 0.6 })
+      slotItem.forEach((item, s) => {
+        if (item !== i) return
+        const u = mats[slotGroup[s]].uniforms
+        u.uMap.value = t
+        gsap.to(u.uReady, { value: 1, duration: 0.6 })
+      })
     })
-    mats.push(m)
-  }
+  })
+  for (let i = -1; i <= 2; i++) if (N) paintSlot(i)
   const box = new Mesh(new BoxGeometry(W, H, D), mats)
   die.add(box)
 
@@ -222,12 +248,14 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
   // Carousel turn (normal mode, drag, index clicks).
   const turn = (to) => {
     if (busy) return
+    const from = Math.round(-st.rot / STEP)
     index = to
+    paint(from, index)
     onActive?.(mod(index))
     tl?.kill()
     const target = -index * STEP
-    if (reduced) { st.rot = target; return }
-    tl = gsap.to(st, { rot: target, duration: 1.15, ease: 'power3.inOut' })
+    if (reduced) { st.rot = target; paint(index, index); return }
+    tl = gsap.to(st, { rot: target, duration: 1.15, ease: 'power3.inOut', onComplete: () => paint(index, index) })
   }
 
   const o = new Object3D()
@@ -277,6 +305,7 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
       onUpdate: () => layoutMinis(st.shatter),
       onComplete: () => {
         st.rot = -index * STEP
+        paint(index, index)
         box.visible = true
         minis.visible = false
         busy = false
@@ -365,7 +394,7 @@ export function createDice(canvas, items, { onActive, reduced = false, autoplay 
       canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('pointerenter', onEnter)
       canvas.removeEventListener('pointerleave', onLeave)
-      mats.forEach((m) => { m.uniforms.uMap?.value?.dispose(); m.dispose() })
+      textures.forEach((t) => t?.dispose()); mats.forEach((m) => m.dispose())
       box.geometry.dispose(); miniGeo.dispose(); miniMat.dispose()
       shadow.geometry.dispose(); shadow.material.dispose(); renderer.dispose()
     },

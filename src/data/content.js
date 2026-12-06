@@ -25,7 +25,7 @@ export const person = {
 export const stats = [
   { value: '~2', unit: 'yrs', label: 'Freelance + full-time' },
   { value: '4', unit: '', label: 'OTA products designed' },
-  { value: '4', unit: '', label: 'Published UX case studies' },
+  { value: '5', unit: '', label: 'Published UX case studies' },
   { value: '6', unit: '', label: 'Industries designed for' },
 ]
 
@@ -117,8 +117,30 @@ export const obaknil = {
 /* ---------- 02 · UX case studies ---------- */
 export const caseStudies = [
   {
-    id: 'dominos',
+    id: 'egp',
     num: '01',
+    layout: 'cinema',
+    image: 'egp',
+    alt: "e-GP Bangladesh case study cover, 'The footnote that mattered': a magnifying glass over a tender notice footnote reading 'Pay at least one day before submission.'",
+    title: 'e-GP Bangladesh',
+    subtitle: 'Independent UX Audit & Redesign',
+    category: 'UX Case Study · Behance · December 2026',
+    summary: "Independent UX audit and redesign of Bangladesh's national e-procurement portal.",
+    highlight: 'A tender notice puts the submission deadline in a table, but the advice to pay a day early sits in a footnote. That finding shaped five concepts that help suppliers find tenders, check eligibility, read deadlines and register on the right portal.',
+    role: 'UX Researcher, Product Designer',
+    methods: ['Heuristic evaluation', 'Content audit', 'Responsive review'],
+    metrics: [
+      { to: 38, label: 'Public screens, records & documents reviewed' },
+      { to: 9, label: 'Key pages checked on desktop, tablet & mobile' },
+      { to: 5, label: 'Redesign concepts' },
+    ],
+    links: [
+      { kind: 'case', label: 'Read case study', href: 'https://www.behance.net/gallery/259534597/e-GP-Bangladesh-Independent-UX-Audit-Redesign' },
+    ],
+  },
+  {
+    id: 'dominos',
+    num: '02',
     layout: 'cinema',
     image: 'dominos-case',
     alt: "Domino's Bangladesh case study cover: 'Ordering pizza in Dhaka, without the friction', showing the redesigned site on a laptop and phone.",
@@ -145,7 +167,7 @@ export const caseStudies = [
   },
   {
     id: 'epassport',
-    num: '02',
+    num: '03',
     layout: 'split',
     image: 'epassport',
     alt: 'Bangladesh e-Passport Portal UX case study cover comparing the original portal with the mobile-first redesign.',
@@ -165,7 +187,7 @@ export const caseStudies = [
   },
   {
     id: 'homeward',
-    num: '03',
+    num: '04',
     layout: 'editorial',
     image: 'homeward',
     alt: 'Homeward case study cover: an older woman and her caregiver using the recovery app at home.',
@@ -182,7 +204,7 @@ export const caseStudies = [
   },
   {
     id: 'gozayaan',
-    num: '04',
+    num: '05',
     layout: 'tilt',
     image: 'gozayaan',
     alt: "GoZayaan case study cover: 'Booking with confidence', showing a redesigned hotel card with a coastal resort photo.",

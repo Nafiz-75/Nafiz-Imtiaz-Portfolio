@@ -97,7 +97,7 @@ export default function CaseStudies() {
       <div className="wrap cs__grid">
         <div className="cs__head">
           <p className="kicker t-label"><span className="accent">02</span> Case studies <span className="kicker__rule" /> Behance</p>
-          <RevealText as="h2" id="cs-title" className="t-h2">Four problems, <span className="t-serif accent">looked at closely.</span></RevealText>
+          <RevealText as="h2" id="cs-title" className="t-h2">Five problems, <span className="t-serif accent">looked at closely.</span></RevealText>
         </div>
 
         <div className="cs__body" aria-live="polite">

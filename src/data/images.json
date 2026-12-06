@@ -194,5 +194,15 @@
   ],
   "lqip": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABQAwCdASoYAA8APu1iqU2ppaOiMAgBMB2JaQAAW+uXjpCjAAD+8cPeIdfW3V+o6koAAA==",
   "card": true
+ },
+ "egp": {
+  "w": 1419,
+  "h": 1108,
+  "widths": [
+   640,
+   1024,
+   1419
+  ],
+  "lqip": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAADwBACdASoYABMAPuFeqE2opSQiMAwBEBwJQBXDhDnBOa03W0c7PaJLr3F0s66xxAAA/uzZNm6iXhfpXLXJNGdPfcC3ctXtGiW6tHnc1FOWrj1EAHQjOvnZO/RRUZXZpIpR3OtztQIVxEZnEQ/4K1+n9IcDdNnAz2+lVNL4LLLPyrtBpUHPj6kK5AnmGStJyN21GhOoMELZAVAq1YpZVKAA"
  }
 }

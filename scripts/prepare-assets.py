@@ -27,6 +27,7 @@ SOURCES = {
     "dominos-case": "Ordering Pizza in Dhaka, Without the Friction.png",
     "dominos-site": "Domino’s Pizza Ordering Experience website.png",
     "epassport": "Bangladesh E Passport Poral.png",
+    "egp": "e-GP Bangladesh Independent UX Audit & Redesign.png",
     "homeward": "homeward.webp",
     "gozayaan": "gozayaan.webp",
     "walton": "Walton Plaza Showroom Laptop Display website.png",
